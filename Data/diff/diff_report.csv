@@ -1,0 +1,98 @@
+﻿level,group,concept_or_name,edf_items,xlsx_items
+concept,common,Airflow (جریان هوا),Pressure Flow|Flow DVH,Flow Events
+concept,common,ECG / قلبی,ECG 2,SVB|HRV LF|HRV HF|RR-Interval|Cardiac Events|Heart Rate
+concept,common,EMG (عضله),EMG|EMG+|EMG-,Integral EMG
+concept,common,EOG (حرکات چشم),EOG1:A2|EOG2:A2|EOG1|EOG2|EOG1:A1|EOG2:A1,REM Suggestion|REM
+concept,common,Light (نور),Light,Light
+concept,common,PLM (حرکت پا),PLMl|PLMr,PLM Events
+concept,common,Position (وضعیت بدن),Pos.,Position
+concept,common,Respiratory effort,Thorax|RIP Abdomen|RIP Thorax|Sum RIPs,Effort Ext2 Increase|Effort Ext1 Increase|Effort Int Increase|Cheyne Stokes|Obstruction|Phase Angle Events|Phase Angle|BF|Effort Ext2 Events|Effort Int Events|Effort Ext1 Events
+concept,common,Snore (خروپف),Snore|Pressure Snore,Snore Events
+concept,common,SpO2 (اکسیژن خون),SPO2,SpO2|SpO2 Events
+concept,common,سایر / نامشخص,Pressure D|Leak DVH|A1|A2|Pressur|Battery|Move.,P exspiration|P inspiration|Pressure
+concept,only_edf,EEG (مغزی),F4:A1|F3:A2|C4:A1|C3:A2|O2:A1|O1:A2|F3|F4|C3|C4|O1|O2,
+concept,only_edf,Pulse / Pleth,Pulse,
+concept,only_xlsx,Activity (فعالیت),,Act
+concept,only_xlsx,Sleep staging / FFT,,Markers|Spindle frequency|Classification Arousals|Manual delta|CAP|Sigma FFT|Delta FFT|Alpha+Beta FFT|Average Frequency Value|Spindle & K|Sleep profile|Sleep Profile Reliability
+literal,common,Light,Light,Light
+literal,common,SPO2,SPO2,SPO2
+literal,only_edf,A1,A1,
+literal,only_edf,A2,A2,
+literal,only_edf,Battery,Battery,
+literal,only_edf,C3,C3,
+literal,only_edf,C3:A2,C3:A2,
+literal,only_edf,C4,C4,
+literal,only_edf,C4:A1,C4:A1,
+literal,only_edf,ECG 2,ECG 2,
+literal,only_edf,EMG-,EMG-,
+literal,only_edf,EOG1,EOG1,
+literal,only_edf,EOG1:A1,EOG1:A1,
+literal,only_edf,EOG1:A2,EOG1:A2,
+literal,only_edf,EOG2,EOG2,
+literal,only_edf,EOG2:A1,EOG2:A1,
+literal,only_edf,EOG2:A2,EOG2:A2,
+literal,only_edf,F3,F3,
+literal,only_edf,F3:A2,F3:A2,
+literal,only_edf,F4,F4,
+literal,only_edf,F4:A1,F4:A1,
+literal,only_edf,Flow DVH,Flow DVH,
+literal,only_edf,Leak DVH,Leak DVH,
+literal,only_edf,Move.,Move.,
+literal,only_edf,O1,O1,
+literal,only_edf,O1:A2,O1:A2,
+literal,only_edf,O2,O2,
+literal,only_edf,O2:A1,O2:A1,
+literal,only_edf,PLMl,PLMl,
+literal,only_edf,PLMr,PLMr,
+literal,only_edf,Pos.,Pos.,
+literal,only_edf,Pressur,Pressur,
+literal,only_edf,Pressure D,Pressure D,
+literal,only_edf,Pressure Flow,Pressure Flow,
+literal,only_edf,Pressure Snore,Pressure Snore,
+literal,only_edf,Pulse,Pulse,
+literal,only_edf,RIP Abdomen,RIP Abdomen,
+literal,only_edf,RIP Thorax,RIP Thorax,
+literal,only_edf,Snore,Snore,
+literal,only_edf,Sum RIPs,Sum RIPs,
+literal,only_edf,Thorax,Thorax,
+literal,only_xlsx,Act,,Act
+literal,only_xlsx,Alpha+Beta FFT,,Alpha+Beta FFT
+literal,only_xlsx,Average Frequency Value,,Average Frequency Value
+literal,only_xlsx,BF,,BF
+literal,only_xlsx,CAP,,CAP
+literal,only_xlsx,Cardiac Events,,Cardiac Events
+literal,only_xlsx,Cheyne Stokes,,Cheyne Stokes
+literal,only_xlsx,Classification Arousals,,Classification Arousals
+literal,only_xlsx,Delta FFT,,Delta FFT
+literal,only_xlsx,Effort Ext1 Events,,Effort Ext1 Events
+literal,only_xlsx,Effort Ext1 Increase,,Effort Ext1 Increase
+literal,only_xlsx,Effort Ext2 Events,,Effort Ext2 Events
+literal,only_xlsx,Effort Ext2 Increase,,Effort Ext2 Increase
+literal,only_xlsx,Effort Int Events,,Effort Int Events
+literal,only_xlsx,Effort Int Increase,,Effort Int Increase
+literal,only_xlsx,Flow Events,,Flow Events
+literal,only_xlsx,HRV HF,,HRV HF
+literal,only_xlsx,HRV LF,,HRV LF
+literal,only_xlsx,Heart Rate,,Heart Rate
+literal,only_xlsx,Integral EMG,,Integral EMG
+literal,only_xlsx,Manual delta,,Manual delta
+literal,only_xlsx,Markers,,Markers
+literal,only_xlsx,Obstruction,,Obstruction
+literal,only_xlsx,P exspiration,,P exspiration
+literal,only_xlsx,P inspiration,,P inspiration
+literal,only_xlsx,PLM Events,,PLM Events
+literal,only_xlsx,Phase Angle,,Phase Angle
+literal,only_xlsx,Phase Angle Events,,Phase Angle Events
+literal,only_xlsx,Position,,Position
+literal,only_xlsx,Pressure,,Pressure
+literal,only_xlsx,REM,,REM
+literal,only_xlsx,REM Suggestion,,REM Suggestion
+literal,only_xlsx,RR-Interval,,RR-Interval
+literal,only_xlsx,SVB,,SVB
+literal,only_xlsx,Sigma FFT,,Sigma FFT
+literal,only_xlsx,Sleep Profile Reliability,,Sleep Profile Reliability
+literal,only_xlsx,Sleep profile,,Sleep profile
+literal,only_xlsx,Snore Events,,Snore Events
+literal,only_xlsx,SpO2 Events,,SpO2 Events
+literal,only_xlsx,Spindle & K,,Spindle & K
+literal,only_xlsx,Spindle frequency,,Spindle frequency
