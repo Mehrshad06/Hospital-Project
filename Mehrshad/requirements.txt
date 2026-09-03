@@ -1,0 +1,17 @@
+# پیش‌نیازهای پروژه‌ی تشخیص آپنه‌ی خواب (نوت‌بوک‌های 00)
+# نصب:  pip install -r requirements.txt
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.7
+seaborn>=0.13
+joblib>=1.3
+lightgbm>=4.0          # مدل‌های gradient boosting
+tensorflow>=2.16       # بک‌اند Keras (نوت‌بوک ۰۳)
+keras>=3.0             # شبکه‌ی Conv1D روی فیچرها
+torch>=2.2             # شبکه‌ی 1D-CNN روی سیگنالِ خام (نوت‌بوک ۰۷) — نسخه‌ی CUDA برای GPU
+# نصبِ نسخه‌ی GPU:  pip install torch --index-url https://download.pytorch.org/whl/cu121
+mne>=1.6               # خواندن EDF (برای ساخت فیچر و پیش‌بینی)
+openpyxl>=3.1          # فقط اگر دیتاست را دوباره از xlsx بسازی
+notebook               # اجرای ژوپیتر نوت‌بوک
