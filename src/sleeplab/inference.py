@@ -19,7 +19,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from . import dataset, features, limb, models
+from . import dataset, features, limb, models, oximetry
 from .channels import EDF_ALIASES, EDF_DIFF, TARGET_FS, envelope, heart_rate_from_ecg, resample
 from .config import EPOCH_S, RESP_FS, SLEEP_STAGES
 from .export import ExportedNight
@@ -164,6 +164,12 @@ class NightPredictor:
         ahi_raw = per_h("expected_events")
         ahi = float(models.apply_ahi_calibration(ahi_raw, self.b.get("ahi_calibration"))) if np.isfinite(ahi_raw) else np.nan
         spo2 = sig["arrays"]["slow"][0][0]
+        s_ = features.clean_spo2(spo2)[: len(ep) * EPOCH_S]
+        s_ = np.pad(s_, (0, len(ep) * EPOCH_S - len(s_)), constant_values=np.nan).reshape(len(ep), EPOCH_S)
+        with np.errstate(all="ignore"):
+            ep["spo2"] = np.where(np.isfinite(s_).any(1), np.nanmin(np.where(np.isfinite(s_), s_, np.inf), 1), np.nan)
+        cal = self.b.get("ahi_calibration")
+        calib = lambda v: float(models.apply_ahi_calibration(v, cal)) if np.isfinite(v) else np.nan  # noqa: E731
         summary = {
             "recording_hours": round(sig["duration_s"] / 3600, 2), "montage": sig["montage"],
             "total_sleep_time_min": round(tst_h * 60, 1),
@@ -171,8 +177,11 @@ class NightPredictor:
             **{f"{s}_pct_of_sleep": round(100 * (ep.stage == s).sum() / max(sleep.sum(), 1), 1) for s in SLEEP_STAGES},
             "estimated_AHI": round(ahi, 1), "estimated_severity": dataset.severity(ahi),
             "estimated_AHI_before_calibration": round(ahi_raw, 1),
+            **self._ahi_uncertainty(ahi),
+            **self._sub_indices(ep, feat, sleep, calib),
             "epochs_with_event_pct": round(100 * float((ep.loc[sleep, "p_event"] >= 0.5).mean()), 1),
             "mean_SpO2": round(float(np.nanmean(spo2)), 1), "min_SpO2": round(float(np.nanmin(spo2)), 1) if np.isfinite(spo2).any() else None,
+            **self._oximetry(spo2, ep),
         }
         n_ep = len(feat)
         if "arousal_count" in self.b:  # bundles trained before notebook 06 have no arousal model
@@ -192,11 +201,52 @@ class NightPredictor:
                 "estimated_PLM_index": round(plmi, 1), "PLM_index_above_15": bool(plmi > 15),
                 "leg_EMG_rest_uV": [round(r, 2) for r in limb.leg_rest_levels(L_, R_, efs)],
                 "leg_EMG_quality": limb.leg_quality(L_, R_, efs, gate=gate)})
+        if not (np.isfinite(ahi) and ahi >= 5):
+            for k in ("positional_OSA_suggested", "REM_related_OSA_suggested"):
+                if summary.get(k) is not None:
+                    summary[k] = False
         summary.update({
             "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
             "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
         })
         return NightResult(ep, summary)
+
+    # ---- additions validated in Mehrshad/09 -----------------------------------------------------------
+    def _ahi_uncertainty(self, ahi: float) -> dict:
+        res = self.b.get("ahi_residuals")
+        if not res or not np.isfinite(ahi):
+            return {}
+        lo, hi = models.ahi_interval(ahi, res, 0.10)
+        p = models.severity_probabilities(ahi, res)[0]
+        top = float(p.max())
+        return {"AHI_90pct_interval": [round(float(lo), 1), round(float(hi), 1)],
+                "severity_probabilities": {c: round(float(v), 3) for c, v in zip(models.SEVERITY_CLASSES, p)},
+                "severity_confidence": "confident" if top >= 0.8 else "borderline - technician review recommended"}
+
+    @staticmethod
+    def _sub_indices(ep: pd.DataFrame, feat: pd.DataFrame, sleep: pd.Series, calib) -> dict:
+        supine = feat["pos_supine"].to_numpy() >= 0.5 if "pos_supine" in feat else np.zeros(len(ep), bool)
+        conds = {"AHI_REM": sleep & (ep.stage == "R"), "AHI_NREM": sleep & ep.stage.isin(["N1", "N2", "N3"]),
+                 "AHI_supine": sleep & supine, "AHI_nonsupine": sleep & ~supine}
+        out = {}
+        for name, m in conds.items():
+            h = m.sum() * EPOCH_S / 3600
+            out[name] = round(calib(ep.loc[m, "expected_events"].sum() / h), 1) if h > 0.25 else None
+        pos = out["AHI_supine"] is not None and out["AHI_nonsupine"] is not None
+        rem = out["AHI_REM"] is not None and out["AHI_NREM"] is not None
+        out["positional_OSA_suggested"] = bool(pos and out["AHI_supine"] >= 2 * out["AHI_nonsupine"]) if pos else None
+        out["REM_related_OSA_suggested"] = bool(rem and out["AHI_REM"] >= 2 * out["AHI_NREM"]) if rem else None
+        return out
+
+    @staticmethod
+    def _oximetry(spo2: np.ndarray, ep: pd.DataFrame) -> dict:
+        s = features.clean_spo2(spo2)
+        if not np.isfinite(s).any():
+            return {}
+        sl = oximetry.sleep_seconds(ep.stage.to_numpy(), len(s))
+        return {"ODI3": round(oximetry.odi(s, sl, 3), 1), "ODI4": round(oximetry.odi(s, sl, 4), 1),
+                "T90_pct_of_sleep": round(oximetry.t90(s, sl), 1),
+                "hypoxic_load_desaturation_area_pct_min_per_h": round(oximetry.desaturation_area(s, sl), 1)}
 
 
 def plot_report(res: NightResult, path: Path) -> Path:
@@ -206,7 +256,7 @@ def plot_report(res: NightResult, path: Path) -> Path:
     ep = res.epochs
     extra = [c for c in ("expected_arousals", "expected_plm") if c in ep]
     ypos = {"W": 4, "R": 3, "N1": 2, "N2": 1, "N3": 0}
-    n_ax = 4 if extra else 3
+    n_ax = (4 if extra else 3) + ("spo2" in ep)
     fig, axes = plt.subplots(n_ax, 1, figsize=(12, 2.2 * n_ax), sharex=True, gridspec_kw={"height_ratios": [1.2] + [1] * (n_ax - 1)})
     axes[0].step(ep.time_h, ep.stage.map(ypos), where="post", color=plotting.SERIES[0], lw=1.2)
     axes[0].set_yticks(list(ypos.values()), list(ypos.keys())); axes[0].set_title("Automatic hypnogram")
@@ -221,10 +271,19 @@ def plot_report(res: NightResult, path: Path) -> Path:
                 axes[3].plot(ep.time_h, rate(c), color=plotting.SERIES[i], label=lab)
         axes[3].set_ylabel("events / h"); axes[3].set_title("Local arousal and PLM rate (1-h window)")
         axes[3].legend(loc="upper right", fontsize=8)
+    if "spo2" in ep:
+        axes[-1].plot(ep.time_h, ep.spo2, color=plotting.SERIES[0], lw=0.8)
+        axes[-1].axhline(90, color=plotting.MUTED, ls="--", lw=0.8)
+        axes[-1].set_ylabel("SpO2 (%)"); axes[-1].set_title("Oxygen saturation (30-s minimum)")
     axes[-1].set_xlabel("hours since start")
     s = res.summary
-    title = (f"Estimated AHI {s['estimated_AHI']}/h ({s['estimated_severity']}) · TST {s['total_sleep_time_min']} min · "
-             f"SE {s['sleep_efficiency_pct']} %")
+    ahi_txt = f"Estimated AHI {s['estimated_AHI']}/h"
+    if "AHI_90pct_interval" in s:
+        lo, hi = s["AHI_90pct_interval"]
+        ahi_txt += f" (90 % interval {lo}-{hi})"
+    title = (f"{ahi_txt} · {s['estimated_severity']}"
+             + ("" if s.get("severity_confidence", "confident") == "confident" else " - borderline, review")
+             + f" · TST {s['total_sleep_time_min']} min · SE {s['sleep_efficiency_pct']} %")
     if "estimated_arousal_index" in s:
         title += f"\nArousal index {s['estimated_arousal_index']}/h"
     if "estimated_PLM_index" in s:

@@ -21,11 +21,12 @@
 | `C:\Me\Hosbital_Rasol\2\main\1..25\` | نسخه‌ی کاری ۲۵ شب خروجی‌گرفته‌شده (EDF + XLSX؛ پوشه‌ی ۱ پوشه‌ی DOMINO همان شب را هم دارد) | خیر |
 | `C:\Me\Hosbital_Rasol\2\main\00\` | نسخه‌ی قبلی مدل‌سازی (نوت‌بوک‌های v1 از ۰۱ تا ۰۸) - کنار گذاشته شده، به‌صورت محلی نگه داشته شده | خیر |
 | `C:\Me\Hosbital_Rasol\2\app\` | عکس‌های نرم‌افزار DOMINO در بیمارستان (اسم دارند - فقط برش‌های پاک‌شده در `docs/images` هستند) | خیر |
-| `C:\Me\Hosbital_Rasol\2\dataset\` | **دیتاست بی‌نام** (۱۳۸ شب، ۱۱ گیگابایت)، ساخته‌ی `scripts/build_dataset.py`؛ `label_audit.csv` (وضعیت بازبینی هر شب) از `scripts/audit_labels.py` | خیر |
-| `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (۹۶٬۹۱۶ اپک × ۱۵۵ ستون)، `arousal_features.parquet`، `plm_counts.parquet`، پیش‌بینی‌های خارج از fold، احتمال‌های YASA، تنسور پنجره‌های CNN (اگر نباشند خودکار دوباره ساخته می‌شوند) | خیر |
-| `C:\Me\Hosbital_Rasol\2\private\id_key.csv` | تنها پیوند اسم ↔ شناسه | **هرگز** |
+| `C:\Me\Hosbital_Rasol\2\main\dataset\` | **دیتاست بی‌نام** (۱۳۸ شب، ۱۱ گیگابایت)، ساخته‌ی `scripts/build_dataset.py`؛ `label_audit.csv` (وضعیت بازبینی هر شب) از `scripts/audit_labels.py` | خیر |
+| `C:\Me\Hosbital_Rasol\2\main\cache\` | `epoch_features.parquet` (۹۶٬۹۱۶ اپک × ۱۵۵ ستون)، `arousal_features.parquet`، `plm_counts.parquet`، پیش‌بینی‌های خارج از fold، احتمال‌های YASA، تنسور پنجره‌های CNN (اگر نباشند خودکار دوباره ساخته می‌شوند) | خیر |
+| `C:\Me\Hosbital_Rasol\2\main\private\id_key.csv` | تنها پیوند اسم ↔ شناسه | **هرگز** |
 
-مسیرها در `src/sleeplab/config.py` تعریف شده‌اند و با متغیرهای محیطی `SLEEPLAB_EXPORT_ROOT`،
+این‌که دقیقاً کدام فایل‌های خام و به چه دلیل استفاده می‌شوند: [`docs/data_sources.md`](docs/data_sources.md)؛ خودِ
+پوشه‌ی داده در `2\main\DATA_LAYOUT.md` توضیح داده شده. مسیرها در `src/sleeplab/config.py` تعریف شده‌اند و با متغیرهای محیطی `SLEEPLAB_EXPORT_ROOT`،
 `SLEEPLAB_DOMINO_ROOT`، `SLEEPLAB_DATASET_ROOT`، `SLEEPLAB_PRIVATE_ROOT`، `SLEEPLAB_CACHE_ROOT` قابل تغییرند.
 
 ## ۳. نقشه‌ی مخزن
@@ -37,7 +38,8 @@ requirements.txt          محیط با نسخه‌های ثابت
 book/                     مقاله‌ها: ۶۲ مرجع، ۳۷ PDF آزاد، catalog.csv، مسیر مطالعه
 data/                     نوت‌بوک‌های تحلیل داده ۰۱ تا ۰۶ (+ figures/، tables/ فقط با نتایج تجمیعی)
 docs/                     مقدمه‌ی پزشکی خواب، خروجی و فرمت فایل‌های DOMINO، قوانین حریم خصوصی
-Mehrshad/                 نوت‌بوک‌های مدل‌سازی ۰۱ تا ۰۸، results/، figures/، models/ (بسته‌ی مدل نهایی)
+Mehrshad/                 نوت‌بوک‌های مدل‌سازی ۰۱ تا ۰۹، results/، figures/، models/ (بسته‌ی مدل نهایی)
+report/                   گزارش PDF فارسی کل پروژه + build_report.py (اعداد از جدول‌های نتایج خوانده می‌شوند)
 scripts/                  build_dataset.py، build_features.py، audit_labels.py، fetch_papers.py،
                           train_final_models.py، predict_night.py
 src/sleeplab/             پکیج پایتون که همه‌جا استفاده می‌شود:
@@ -48,6 +50,7 @@ src/sleeplab/             پکیج پایتون که همه‌جا استفاد�
     inference   EDF -> پیش‌بینی             anonymize  شناسه‌ها و اسکن هویت   plotting  سبک نمودار
     limb        آشکارساز حرکت پا / PLM (قاعده‌ی AASM/WASM، شبکه‌ی آستانه‌ها، شمارش در هر اپک)
     sequence    شبکه‌ی bi-GRU روی کل شب (در Mehrshad/08 آزمایش شد، در مدل نهایی استفاده نمی‌شود)
+    oximetry    ODI3/ODI4، T90، مساحت افت اکسیژن، بار هیپوکسیک (Azarbarzin 2019)
 ```
 
 **قرارداد مستندات:** هر README/سند دو نسخه دارد - فارسی به‌عنوان فایل اصلی (`README.md`، `docs/x.md`،
@@ -94,6 +97,7 @@ src/sleeplab/             پکیج پایتون که همه‌جا استفاد�
 | مدل PLM از ویژگی‌های آشکارسازِ **کاملاً خودکار** استفاده می‌کند (بدون رویدادهای تنفسیِ تکنسین) | دقت یکسان (ICC 0.951 در برابر 0.952) و روی EDF جدید هم کار می‌کند |
 | کنارگذاشتن پای پرنویز: وقتی یکی از کانال‌های پا پرنویز (بیش از ۳ میکروولت) یا صاف است، تشخیص فقط روی پای دیگر | ICC در ۳۶ شبِ تک‌پا از 0.58 به 0.74، و در کل از 0.951 به 0.959؛ شب‌های بدون هیچ پای قابل‌استفاده (۹ شب) علامت می‌خورند |
 | پیش‌بینی برانگیختگی به مدل آپنه داده **نمی‌شود** | آزمون کاملاً تودرتو: اختلاف AUROC برابر 0.0000 (بازه از −0.0009 تا +0.0008) |
+| هر AHI همراه با بازه‌ی ۹۰٪ split-conformal و احتمال کلاس‌های شدت گزارش می‌شود (باقی‌مانده‌های تخمین‌های خارج از fold روی افراد دیگر) | پوشش ۹۲٪؛ ۷۴٪ شب‌ها مطمئن با ۹۶٪ درستی، بقیه برای بازبینی علامت می‌خورند (`Mehrshad/09`) |
 | بدون مدل دنباله‌ای روی کل شب (bi-GRU) | روی همان foldها آزمایش شد: برای اپک‌های آپنه و مرحله‌بندی از LightGBM بدتر است و میانگین‌گرفتن هم سودی ندارد (`Mehrshad/08`) |
 
 ## ۶. محیط اجرا
@@ -106,11 +110,12 @@ src/sleeplab/             پکیج پایتون که همه‌جا استفاد�
 ## ۷. ساختن دوباره‌ی همه‌چیز
 
 ```bash
-python scripts/build_dataset.py --workers 6      # حدود ۵ دقیقه: 2/dataset + private/id_key.csv
-python scripts/build_features.py --workers 8     # حدود ۳۰ ثانیه: 2/cache/epoch_features.parquet
-python scripts/audit_labels.py                   # وضعیت بازبینی هر شب -> 2/dataset/label_audit.csv
+python scripts/build_dataset.py --workers 6      # حدود ۵ دقیقه: 2/main/dataset + 2/main/private/id_key.csv
+python scripts/build_features.py --workers 8     # حدود ۳۰ ثانیه: 2/main/cache/epoch_features.parquet
+python scripts/audit_labels.py                   # وضعیت بازبینی هر شب -> 2/main/dataset/label_audit.csv
 # نوت‌بوک‌های data/01-06 و Mehrshad/01-08 (به همین ترتیب؛ Mehrshad 02 به 01 نیاز دارد، 03 به 01 و 02،
-# 05 به 03 و 04، 06 به 01؛ 07 فقط به ویژگی‌ها؛ 08 به 01، 03 و 04)
+# 05 به 03 و 04، 06 به 01؛ 07 فقط به ویژگی‌ها؛ 08 به 01، 03 و 04؛ 09 به 04)
+python report/build_report.py                    # report/Hospital_PSG_summary_fa.pdf
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/
 python scripts/fetch_papers.py                   # به‌روزرسانی book/
@@ -124,7 +129,8 @@ AUROC 0.920 (0.903-0.935)؛ AHI هر شب ICC 0.95 (Poisson + کالیبراسی
 آپنه را فقط ضعیف تشخیص می‌دهد (AUROC 0.62) و روی سیگنال‌های تنفسی چیزی اضافه نمی‌کند؛ نه CNN روی سیگنال
 خام (0.87) و نه bi-GRU روی کل شب از LightGBM بهتر نیستند. برانگیختگی EEG: AUROC 0.83 (فقط EEG: 0.70)، شاخص
 برانگیختگی کاملاً خودکار ICC 0.89. PLM از EMG پا با کنارگذاشتن پای پرنویز: شاخص PLM با ICC 0.93 ± 0.03 روی ۵ تقسیم و
-PLMI > 15 با κ 0.72 ± 0.04. `predict_night.py` همه‌ی این‌ها را همراه با کیفیت سیگنال هر پا گزارش می‌کند.
+PLMI > 15 با κ 0.72 ± 0.04. `predict_night.py` همه‌ی این‌ها را همراه با کیفیت سیگنال هر پا، بازه‌ی ۹۰٪ AHI با احتمال کلاس‌های شدت (۷۴٪ شب‌ها مطمئن با ۹۶٪ درستی)، زیرشاخص‌های REM/وضعیتی و
+شاخص‌های اکسیمتری (`Mehrshad/09`) گزارش می‌کند. تصویر کلی به فارسی: `report/Hospital_PSG_summary_fa.pdf`.
 پراکندگی هر عدد اصلی روی ۵ تقسیم تصادفی در `Mehrshad/08` آمده. جزئیات: `Mehrshad/README.md`.
 
 کارهای باز، به ترتیب ارزش:

@@ -65,6 +65,9 @@ def main() -> None:
     oof = models.oof_night_ahi(D, feat)                       # calibration learned on out-of-fold estimates only
     cal = models.fit_ahi_calibration(oof.to_numpy(), rec.set_index("rec_id").calc_AHI.reindex(oof.index).to_numpy())
     print(f"AHI calibration: log(AHI+1) = {cal['a']:.3f} + {cal['b']:.3f} * log(estimate+1)")
+    # residuals of the calibrated out-of-fold estimates -> AHI prediction interval + severity probabilities (Mehrshad/09)
+    res = models.ahi_log_residuals(models.apply_ahi_calibration(oof.to_numpy(), cal),
+                                   rec.set_index("rec_id").calc_AHI.reindex(oof.index).to_numpy())
     print(f"apnea models: {len(D):,} epochs, {D.subject_id.nunique()} people ({time.time() - t:.0f}s)")
 
     yp = yasa_all(rec.rec_id.tolist())
@@ -92,6 +95,7 @@ def main() -> None:
     print(f"PLM model: {len(L):,} epochs, {L.subject_id.nunique()} people ({time.time() - t:.0f}s)")
 
     bundle = {"apnea_clf": clf, "apnea_count": cnt, "apnea_features": feat, "ahi_calibration": cal,
+              "ahi_residuals": res.astype(float).tolist(),
               "stager": stager, "stager_features": scols,
               "arousal_count": ar_cnt, "arousal_features": acols, "plm_count": plm_cnt, "plm_features": pcols,
               "meta": {"version": __version__, "trained": pd.Timestamp.now().isoformat(timespec="seconds"),

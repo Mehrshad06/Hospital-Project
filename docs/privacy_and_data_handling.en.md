@@ -14,7 +14,7 @@ please keep them when adding anything to the repository.
    * `Sxxx` - a person (the same person can have several nights),
    * `P01`-`P25` - exported nights (same numbers as the export folders `1`-`25`),
    * `D001`-`D113` - nights decoded from the DOMINO database (chronological order).
-3. **The only link between IDs and identities** is `C:\Me\Hosbital_Rasol\2\private\id_key.csv`
+3. **The only link between IDs and identities** is `C:\Me\Hosbital_Rasol\2\main\private\id_key.csv`
    (written by `scripts/build_dataset.py`). Never copy it, print it, or commit it.
 4. **Never print paths of raw data in notebooks** - the folder and file names contain patient names.
    Load paths through `sleeplab.config` / the key file and do not display them.
@@ -31,9 +31,9 @@ please keep them when adding anything to the repository.
 |---|---|
 | `C:\Me\Hosbital_Rasol\1_dont_edit\` | original copies from the hospital (never modified) |
 | `C:\Me\Hosbital_Rasol\2\main\` | working copy of the 25 exported nights (EDF + XLSX) |
-| `C:\Me\Hosbital_Rasol\2\dataset\` | anonymised dataset (IDs only), built by `scripts/build_dataset.py` |
-| `C:\Me\Hosbital_Rasol\2\cache\` | feature tables, out-of-fold predictions, YASA outputs |
-| `C:\Me\Hosbital_Rasol\2\private\` | `id_key.csv` - the pseudonymisation key |
+| `C:\Me\Hosbital_Rasol\2\main\dataset\` | anonymised dataset (IDs only), built by `scripts/build_dataset.py` |
+| `C:\Me\Hosbital_Rasol\2\main\cache\` | feature tables, out-of-fold predictions, YASA outputs |
+| `C:\Me\Hosbital_Rasol\2\main\private\` | `id_key.csv` - the pseudonymisation key |
 
 ## Checking before a commit
 

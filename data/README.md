@@ -179,6 +179,6 @@ BMI برای شب‌های خروجی‌گرفته‌شده موجود نیست�
 ```bash
 python scripts/build_dataset.py --workers 6
 python scripts/build_features.py
-python scripts/audit_labels.py                   # وضعیت بازبینی هر شب -> 2/dataset/label_audit.csv
+python scripts/audit_labels.py                   # وضعیت بازبینی هر شب -> 2/main/dataset/label_audit.csv
 python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=py312gpu data/0*.ipynb
 ```

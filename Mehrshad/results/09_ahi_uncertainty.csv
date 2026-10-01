@@ -1,0 +1,3 @@
+sleep time,nights,90% interval coverage,median interval width (/h),Brier (4 classes),class accuracy (most likely),mean top probability,confident nights (p ≥ 0.8),"accuracy, confident","accuracy, borderline"
+scored sleep time,92,0.924,35.487,0.166,0.88,0.879,0.739,0.956,0.667
+fully automatic,92,0.924,35.734,0.173,0.87,0.87,0.739,0.956,0.625

@@ -1,0 +1,6 @@
+biomarker,nights,ICC,Spearman ρ,MAE,median reference
+hypoxic burden: automatic (desaturation-anchored),92,0.894,0.906,19.538,40.547
+"hypoxic burden: automatic, nested calibration",92,0.951,0.902,15.498,40.547
+desaturation area (oximeter only) vs hypoxic burden,92,0.973,0.935,11.652,40.547
+"ODI3, raw oximeter vs technician ODI",92,0.703,0.65,15.241,10.24
+"T90, automatic vs scored sleep time",92,1.0,0.999,0.277,2.266

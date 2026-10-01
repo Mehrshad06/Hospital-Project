@@ -22,6 +22,7 @@ that motivated every design choice are in [`../data/`](../data/README.en.md).
 | [`06_arousal_detection_eeg.ipynb`](06_arousal_detection_eeg.ipynb) | EEG-arousal detection (which signals are needed), arousal index per night, and a nested test of whether arousal predictions improve apnea detection |
 | [`07_periodic_limb_movements.ipynb`](07_periodic_limb_movements.ipynb) | Second diagnosis from the leg EMG: leg-movement detector (AASM/WASM rule, nested threshold choice), learned PLM count model, leg-quality gating, PLM index and PLMD range |
 | [`08_sequence_models_and_stability.ipynb`](08_sequence_models_and_stability.ipynb) | Whole-night sequence model (bi-GRU) vs LightGBM on the same folds; repeated cross-validation (5 random splits) to measure how stable every headline number is |
+| [`09_uncertainty_and_clinical_metrics.ipynb`](09_uncertainty_and_clinical_metrics.ipynb) | AHI prediction intervals and severity probabilities (conformal, nested), REM/NREM/positional sub-indices and phenotypes, ODI/T90/desaturation area/hypoxic burden, comparison with published inter-scorer agreement and night-to-night variability |
 
 ## How the models are evaluated
 
@@ -213,6 +214,27 @@ stays the final model.
 All main results move by less than 0.01 with the split; only the PLM numbers vary noticeably (few
 PLMD-range nights), so small differences between PLM results are not meaningful.
 
+### 9. Uncertainty, clinical sub-indices and oximetry biomarkers (notebook 09)
+
+Methods from `book/`: calibration (Van Calster 2019), metrics beyond the AHI (Malhotra 2021), hypoxic
+burden (Azarbarzin 2019), oximetry biomarkers (Levy 2021); split-conformal prediction intervals. All nested.
+
+| Result (fully automatic, 92 nights) | Value |
+|---|---|
+| 90 % AHI interval contains the technician's AHI | **92 %** of nights (median width 36/h) |
+| severity-class probabilities | well calibrated, Brier 0.17 |
+| **confident nights** (top class probability ≥ 0.8) | **74 %** of nights, **96 % correct**; the other 26 % (63 % correct) are flagged *borderline* |
+| REM / NREM / supine / non-supine AHI | ICC 0.90 / 0.96 / 0.94 / 0.95 |
+| positional OSA / REM-related OSA (suggestions) | κ 0.60 / 0.43 |
+| oximeter-only desaturation area vs event-based hypoxic burden | ICC 0.97 |
+
+**Context:** agreement with the technician matches or exceeds published agreement *between* human
+scorers (AHI ICC 0.956 vs 0.95; 5-stage κ 0.74 vs 0.63; arousal index ICC 0.89 vs 0.68; Magalang 2013). In
+the 6 people with ≥ 2 technician-scored nights the technician's own AHI differed between nights by a median
+17/h - the single night, not the scoring, is now the largest source of diagnostic uncertainty.
+
+![AHI with 90 % interval and calibration of the class probabilities](figures/09_ahi_uncertainty.png)
+
 ## Use the model on a new night
 
 ```bash
@@ -220,7 +242,9 @@ python scripts/predict_night.py path/to/night.edf --out prediction/night1
 ```
 
 Writes `summary.json` (sleep time, sleep architecture, estimated AHI (calibrated; the uncalibrated value
-is kept) and severity, EEG arousal index, PLM index with a PLMI > 15/h flag, leg-EMG quality per leg),
+is kept) with a 90 % interval, severity class with class probabilities and a *confident / borderline* flag,
+REM / NREM / supine / non-supine AHI with phenotype suggestions, ODI3 / ODI4 / T90 / desaturation area,
+EEG arousal index, PLM index with a PLMI > 15/h flag, leg-EMG quality per leg),
 `epochs.csv` (per-epoch stage and event probabilities, expected apnea/hypopnea, arousal and PLM counts)
 and `report.png`. The EDF must be a DOMINO *Export Raw Data* file; the patient name in the EDF header
 is never copied. Retrain the bundle with `python scripts/train_final_models.py`.

@@ -1,0 +1,10 @@
+measure,published value,source (book/),this project (out-of-fold)
+AHI agreement (ICC),0.95 (0.91-0.98) between 9 international centres,Magalang 2013,0.956 (fully automatic)
+5-stage sleep staging (κ),0.63 between centres; 82.6 % epoch agreement (AASM program),Magalang 2013; Rosenberg 2013,0.74; 81 % accuracy
+N1 (κ),0.31,Magalang 2013,N1 F1 0.53
+arousal index (ICC),0.68 (0.50-0.85),Magalang 2013,0.89 (fully automatic)
+ODI (ICC),0.97 (0.93-0.99),Magalang 2013,see section 4
+hypopnea epochs (κ),0.57 (65.4 % agreement),Rosenberg 2014,apnea/hypopnea epochs κ 0.65
+"AHI, deep learning on PSG (ICC)",0.985,Park 2024,0.95
+AHI from oximetry ANN (ICC; severity correct),0.94-0.96; 86-91 %,Nikkonen 2019,0.95; 87 %
+"OSA severity, deep learning (accuracy)",93 %,Yook 2024,87 %

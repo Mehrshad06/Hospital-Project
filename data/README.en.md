@@ -180,6 +180,6 @@ apneas, mixed apneas and RERAs are rare; age/sex/BMI in the reports contained a 
 ```bash
 python scripts/build_dataset.py --workers 6
 python scripts/build_features.py
-python scripts/audit_labels.py                   # review status of every night -> 2/dataset/label_audit.csv
+python scripts/audit_labels.py                   # review status of every night -> 2/main/dataset/label_audit.csv
 python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=py312gpu data/0*.ipynb
 ```

@@ -1,0 +1,172 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>گزارش جامع پروژه‌ی PSG بیمارستان</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: Tahoma, "Segoe UI", sans-serif; font-size: 10pt; line-height: 1.75; color: #1d1d1f; }
+h1 { font-size: 19pt; margin: 0 0 4px; color: #123a6b; }
+h2 { font-size: 13.5pt; color: #123a6b; border-bottom: 2px solid #c9d6e8; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #2a4f80; margin: 14px 0 4px; page-break-after: avoid; }
+p, li { text-align: justify; }
+.sub { color: #555; font-size: 9.5pt; }
+.box { background: #f2f6fb; border-right: 4px solid #2a6fb5; padding: 8px 12px; margin: 10px 0; }
+.warn { background: #fff6ec; border-right: 4px solid #d97a1c; padding: 8px 12px; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9pt; page-break-inside: avoid; }
+th { background: #e3ebf5; font-weight: bold; }
+th, td { border: 1px solid #c4cfdd; padding: 3px 6px; text-align: center; }
+td:first-child { text-align: right; }
+figure { margin: 10px 0 14px; text-align: center; page-break-inside: avoid; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 3px; }
+.num { direction: ltr; unicode-bidi: embed; }
+.cover { border: 1px solid #c9d6e8; padding: 14px 18px; background: #f7f9fc; margin-bottom: 14px; }
+.small { font-size: 8.8pt; }
+.pb { page-break-before: always; }
+code { direction: ltr; unicode-bidi: embed; font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f1f1; padding: 0 3px; }
+</style></head><body>
+
+<div class="cover">
+<h1>گزارش جامع پروژه‌ی PSG بیمارستان</h1>
+<div>تشخیص خودکار آپنه‌ی خواب، مرحله‌بندی خواب، برانگیختگی‌ها و حرکات دوره‌ای اندام از پلی‌سومنوگرافی</div>
+<div class="sub">تاریخ: 2026-10-01 · مخزن: <code>C:\Me\Hospital-Project</code> · نمونه‌ی پژوهشی - وسیله‌ی پزشکی نیست ·
+بیماران فقط با شناسه (ID) مشخص شده‌اند.</div>
+</div>
+
+<h2>۱. خلاصه در یک صفحه</h2>
+<p>از ثبت‌های شبانه‌ی خواب (PSG) آزمایشگاه خواب بیمارستان، با دستگاه SOMNOmedics و نرم‌افزار DOMINO، یک خط پردازش
+کامل ساخته شد. این خط از فایل خام یک شب، بدون دخالت تکنسین، مراحل خواب، آپنه/هیپوپنه، شاخص آپنه-هیپوپنه (AHI) و
+شدت بیماری، برانگیختگی‌ها، حرکات دوره‌ای پا و شاخص‌های اکسیژن را تخمین می‌زند؛ همه‌ی نتایج همراه با
+<b>بازه‌ی عدم‌قطعیت</b> گزارش می‌شوند. همه‌ی اعداد این گزارش با اعتبارسنجی متقاطع <b>بر اساس فرد</b>
+(هیچ بیماری همزمان در آموزش و آزمون نیست) و فقط روی شب‌هایی که <b>تکنسین واقعاً امتیازدهی کرده</b> به دست آمده‌اند.</p>
+<table class=""><thead><tr><th>معیار</th><th>مقدار</th><th>بازه / توضیح</th><th>مقایسه</th></tr></thead><tbody><tr><td>تشخیص اپک‌های آپنه/هیپوپنه (AUROC)</td><td dir="ltr">0.920</td><td dir="ltr">0.903-0.935</td><td>امتیازدهی خودکار DOMINO: κ 0.31</td></tr><tr><td>AHI کاملاً خودکار، توافق با تکنسین (ICC)</td><td dir="ltr">0.956</td><td dir="ltr">-</td><td>خودکار DOMINO: 0.42</td></tr><tr><td>کلاس شدت OSA درست (کاملاً خودکار)</td><td>87٪</td><td>κ وزنی 0.86</td><td>خودکار DOMINO: 38٪</td></tr><tr><td>شب‌های «مطمئن» و دقتشان</td><td>74٪</td><td>دقت 96٪</td><td>بقیه برای بازبینی علامت می‌خورند</td></tr><tr><td>مرحله‌بندی ۵ مرحله‌ای (κ)</td><td dir="ltr">0.74</td><td dir="ltr">0.71-0.76</td><td>بین مراکز انسانی: 0.63؛ خودکار DOMINO: 0.48</td></tr><tr><td>شاخص برانگیختگی، کاملاً خودکار (ICC)</td><td dir="ltr">0.89</td><td dir="ltr">-</td><td>بین مراکز انسانی: 0.68</td></tr><tr><td>شاخص PLM، کاملاً خودکار (ICC)</td><td dir="ltr">0.93 ± 0.03</td><td>۵ تقسیم</td><td>قاعده‌ی ساده: 0.71</td></tr></tbody></table>
+<div class="box"><b>مهم‌ترین یافته‌ها</b><ul>
+<li><b>اول برچسب‌ها، بعد مدل:</b> ۱۲ شب از ۱۳۸ شب هرگز توسط تکنسین بازبینی نشده بودند (امتیازدهی‌شان همان
+تحلیل خودکار DOMINO بود). کنارگذاشتن آن‌ها توافق AHI را از ICC 0.80 به 0.94 و کلاس شدت
+درست را از 78٪ به 90٪ رساند - بیشتر از هر ترفند مدل‌سازی.</li>
+<li><b>هم‌سطح امتیازدهنده‌های انسانی:</b> توافق ما با تکنسین برای AHI (ICC 0.96) با توافق
+امتیازدهنده‌های مراکز مختلف (0.95) برابر است و برای مرحله‌بندی و برانگیختگی از آن بیشتر است.</li>
+<li><b>عدم‌قطعیتِ صادقانه:</b> بازه‌ی ۹۰٪ در 92٪ شب‌های جدید درست است؛
+74٪ شب‌ها با اطمینان و دقت 96٪ طبقه‌بندی می‌شوند.</li>
+<li><b>سیگنال‌های مغزی (EEG)</b> آپنه را فقط ضعیف تشخیص می‌دهند (AUROC 0.62)
+ولی برای مرحله‌بندی خواب و برانگیختگی ضروری‌اند.</li>
+<li><b>بیشترین عدم‌قطعیتِ باقی‌مانده خودِ «یک شب» است:</b> AHI تکنسین برای یک نفر در شب‌های مختلف به‌طور
+میانه ۱۷ در ساعت فرق می‌کند - بیشتر از خطای مدل. شب دوم (با امتیازدهی خودکار ارزان) بیشترین کمک را می‌کند.</li>
+</ul></div>
+
+<h2>۲. داده‌ها: چه چیزی، از کجا، چرا</h2>
+<p><b>۱۳۸ شب از ۱۰۶ بزرگسال (۸۰۸ ساعت)</b>: ۱۱۳ شب از پایگاه‌داده‌ی اصلی DOMINO
+(<code>1_dont_edit\00000</code>) که خواننده‌ی خودمان آن را رمزگشایی کرد، و ۲۵ شب خروجی‌گرفته‌شده (EDF + XLSX).
+پوشه‌ی <code>1_dont_edit</code> هرگز تغییر نکرده (فقط خوانده می‌شود)؛ همه‌ی داده‌های مشتق در
+<code>C:\Me\Hosbital_Rasol\2\main</code> هستند (<code>dataset</code>، <code>cache</code>، <code>private</code>).
+از پایگاه‌داده‌ی اصلی فقط این‌ها خوانده می‌شوند:</p>
+<table class=""><thead><tr><th>فایل</th><th>محتوا</th><th>چرا</th></tr></thead><tbody><tr><td>سیگنال‌های خام (.fes)</td><td>EEG ×6، EOG ×2، EMG چانه و دو پا، ECG، فشار بینی، ترمیستور، کمربندهای تنفسی، خروپف</td><td>ورودی همه‌ی مدل‌ها</td></tr><tr><td>روند SpO2 و وضعیت بدن (.anl)</td><td>اکسیژن خون (۱ هرتز)، طاق‌باز/پهلو</td><td>ورودی مدل‌ها، شاخص‌های اکسیژن</td></tr><tr><td>هیپنوگرام (profil.anl/.add)</td><td>مراحل خودکار + اصلاح‌های تکنسین</td><td>برچسب مرحله‌بندی، زمان خواب، بازبینی برچسب‌ها</td></tr><tr><td>رویدادها (.anl/.add/.del)</td><td>تنفسی، افت اکسیژن، برانگیختگی، حرکات پا</td><td>برچسب‌ها (= خودکار − حذف + اضافه)</td></tr><tr><td>گزارش بالینی (.erg)</td><td>سن، جنس، BMI، تشخیص پزشک، شاخص‌ها</td><td>آمار بیماران و اعتبارسنجی (r = 0.998)</td></tr><tr><td>زمان شروع (.olm)</td><td>شروع واقعی ثبت</td><td>هم‌ترازی دقیق</td></tr></tbody></table>
+<p class="small">خروجی‌های تحلیلی DOMINO (باندهای FFT، منحنی انسداد، تحلیل ضربان قلب DOMINO و ...) عمداً استفاده
+<b>نمی‌شوند</b>، چون از امتیازدهی مشتق شده‌اند و جواب را لو می‌دهند. اعتبارسنجی خواننده: یک شب که در هر دو منبع
+بود، سیگنال‌ها با r ≥ 0.997 و رویدادها ۱۳۹ از ۱۳۹ یکسان بودند؛ AHI ما در برابر ۹۶ گزارش بالینی r = 0.998.
+جزئیات: <code>docs/data_sources.md</code>.</p>
+
+<h2>۳. بازبینی برچسب‌ها: کدام شب‌ها واقعاً امتیازدهی شده‌اند؟</h2>
+<p>DOMINO تحلیل خودکارش را کنار امتیازدهی نهایی نگه می‌دارد. در شب‌های بازبینی‌شده، تکنسین‌ها به‌طور میانه ۸۸ نشانگر
+تنفسیِ خودکار را حذف و حدود یک‌سوم مراحل خواب را اصلاح کرده‌اند. در <b>۱۰ شب</b> هیپنوگرام ۱۰۰٪ همان خودکار است
+(اصلاً REM ندارد) و حتی یک نشانگر حذف نشده؛ یک «اثر انگشت» که روی همین شب‌ها اعتبارسنجی شد، ۲ شبِ خروجی‌گرفته‌شده‌ی
+دیگر را هم پیدا کرد. در این شب‌ها رویدادهای تنفسی RERA برچسب خورده‌اند و AHI با وجود تا ۹۰ افت اکسیژن در ساعت
+نزدیک صفر است. تصمیم فقط بر اساس شواهد خودِ فایل‌ها گرفته شد (نه خطای مدل) و این شب‌ها از آموزش و ارزیابی کنار
+گذاشته شدند. <b>۱۲۶ شب / ۱۰۴ نفر</b> باقی ماند (۹۲ شب تشخیصی / ۸۵ نفر).</p>
+<figure><img src="../data/figures/06_review_evidence.png" style="width:62%"><figcaption>شواهد بازبینی در شب‌های DOMINO: همه‌ی ۱۰ شبِ بازبینی‌نشده در گوشه‌ی بالا-چپ (صفر حذف، هیپنوگرام ۱۰۰٪ خودکار)</figcaption></figure>
+<table class=""><thead><tr><th>تنظیم (همان foldها)</th><th>شب</th><th>AUROC اپکی</th><th>ICC برای AHI</th><th>خطای میانگین AHI</th><th>کلاس شدت درست</th></tr></thead><tbody><tr><td>الف) آموزش و ارزیابی با همه‌ی شب‌ها (روش قبلی)</td><td dir="ltr">101</td><td dir="ltr">0.891</td><td dir="ltr">0.803</td><td dir="ltr">11.2</td><td>78٪</td></tr><tr><td>ب) آموزش با همه، ارزیابی فقط روی شب‌های بازبینی‌شده</td><td dir="ltr">92</td><td dir="ltr">0.918</td><td dir="ltr">0.924</td><td dir="ltr">7.9</td><td>86٪</td></tr><tr><td>ج) آموزش و ارزیابی فقط روی شب‌های بازبینی‌شده</td><td dir="ltr">92</td><td dir="ltr">0.921</td><td dir="ltr">0.945</td><td dir="ltr">6.9</td><td>90٪</td></tr></tbody></table>
+<div class="warn"><b>نکته برای آزمایشگاه خواب:</b> گزارش پزشکِ این شب‌ها از همان امتیازدهی خودکارِ بازبینی‌نشده نوشته شده
+(مثلاً AHI بین ۰ و ۲ در شب‌هایی با ۲۲ تا ۸۹ افت اکسیژن در ساعت). بهتر است بررسی شود.</div>
+
+<h2 class="pb">۴. روش: طراحی آماری</h2>
+<ul>
+<li><b>واحد استقلال = فرد.</b> اپک‌های یک شب شدیداً همبسته‌اند (اثر طراحی ≈ ۱۸۰)؛ پس تقسیم، تنظیم و ارزیابی
+بر اساس فرد است (Saeb 2017) و بازه‌های اطمینان ۹۵٪ با بازنمونه‌گیری افراد (cluster bootstrap) ساخته می‌شوند.</li>
+<li><b>همه‌چیز تودرتو:</b> ابرپارامترها، آستانه‌ها، کالیبراسیون و بازه‌های عدم‌قطعیت فقط روی افراد آموزشی یاد گرفته
+می‌شوند (جلوگیری از نشت داده، Kapoor 2023).</li>
+<li><b>تکرارپذیری:</b> ارزیابی‌های اصلی با ۵ تقسیم تصادفی متفاوت تکرار شد (Varoquaux 2018).</li>
+<li><b>توافق شب‌به‌شب:</b> ICC(2,1) با تفسیر Koo 2016، نمودار Bland-Altman، κ وزنی برای کلاس شدت؛ کالیبراسیون
+احتمال‌ها (Van Calster 2019).</li>
+<li><b>مدل‌ها:</b> LightGBM روی ویژگی‌های سیگنال خام (نسبی به خط پایه‌ی تنفسِ همان شب)؛ AHI و شاخص‌ها از مدل
+شمارشی Poisson؛ مرحله‌بندی = ویژگی‌های ما + YASA (Vallat 2021).</li>
+<li><b>آزمایش‌هایی که جواب ندادند و کنار گذاشته شدند:</b> نرمال‌سازی z-score شبانه، CNN روی سیگنال خام
+(AUROC 0.870)، مدل دنباله‌ای bi-GRU روی کل شب، افزودن احتمال برانگیختگی به مدل آپنه، فیلتر ۵۰ هرتز برای EMG پا.</li>
+</ul>
+
+<h2>۵. نتایج</h2>
+<h3>۵-۱. آپنه/هیپوپنه در اپک‌های ۳۰ ثانیه‌ای (۹۲ شب، ۸۵ نفر)</h3>
+<table class=""><thead><tr><th>مدل</th><th>AUROC</th><th>بازه‌ی ۹۵٪</th><th>حساسیت</th><th>ویژگی</th><th>κ</th></tr></thead><tbody><tr><td dir="ltr">LightGBM</td><td dir="ltr">0.920</td><td dir="ltr">0.903-0.935</td><td dir="ltr">0.74</td><td dir="ltr">0.90</td><td dir="ltr">0.65</td></tr><tr><td dir="ltr">XGBoost</td><td dir="ltr">0.919</td><td dir="ltr">0.903-0.935</td><td dir="ltr">0.74</td><td dir="ltr">0.90</td><td dir="ltr">0.65</td></tr><tr><td dir="ltr">Hist. gradient boosting</td><td dir="ltr">0.919</td><td dir="ltr">0.903-0.934</td><td dir="ltr">0.74</td><td dir="ltr">0.90</td><td dir="ltr">0.65</td></tr><tr><td dir="ltr">Random forest</td><td dir="ltr">0.910</td><td dir="ltr">0.893-0.927</td><td dir="ltr">0.71</td><td dir="ltr">0.91</td><td dir="ltr">0.63</td></tr><tr><td dir="ltr">Logistic regression</td><td dir="ltr">0.907</td><td dir="ltr">0.889-0.923</td><td dir="ltr">0.71</td><td dir="ltr">0.91</td><td dir="ltr">0.64</td></tr><tr><td dir="ltr">Extra trees</td><td dir="ltr">0.899</td><td dir="ltr">0.879-0.918</td><td dir="ltr">0.66</td><td dir="ltr">0.92</td><td dir="ltr">0.60</td></tr></tbody></table>
+<p>کدام سیگنال‌ها مهم‌اند (فقط آن سیگنال): EEG 0.62،
+کمربندهای تنفسی 0.82، جریان هوا 0.84،
+SpO2 0.90، جریان هوا + تلاش تنفسی + SpO2 0.92
+- افزودن EEG به سیگنال‌های تنفسی چیزی اضافه نمی‌کند.</p>
+
+<h3>۵-۲. AHI و شدت بیماری برای هر شب</h3>
+<table class=""><thead><tr><th>تخمین‌گر</th><th>ICC (بازه)</th><th>خطای میانگین (در ساعت)</th><th>کلاس شدت درست</th><th>κ وزنی (بازه)</th></tr></thead><tbody><tr><td>Poisson + کالیبراسیون تودرتو (ابزار نهایی)</td><td dir="ltr">0.95 (0.92-0.97)</td><td dir="ltr">6.9</td><td>87٪</td><td dir="ltr">0.86 (0.77-0.92)</td></tr><tr><td>همان، کاملاً خودکار (مرحله‌بندی خودکار)</td><td dir="ltr">0.956</td><td dir="ltr">6.7</td><td>87٪</td><td dir="ltr">0.86</td></tr><tr><td>مدل Poisson بدون کالیبراسیون</td><td dir="ltr">0.94 (0.91-0.96)</td><td dir="ltr">7.4</td><td>86٪</td><td dir="ltr">0.84 (0.74-0.92)</td></tr><tr><td>ODI خودکار فقط از SpO2</td><td dir="ltr">0.82 (0.77-0.87)</td><td dir="ltr">12.3</td><td>75٪</td><td dir="ltr">0.71 (0.60-0.81)</td></tr><tr><td>امتیازدهی خودکار DOMINO</td><td dir="ltr">0.42 (0.23-0.58)</td><td dir="ltr">25.8</td><td>38٪</td><td dir="ltr">0.27 (0.16-0.40)</td></tr></tbody></table>
+<p>کالیبراسیون خطی-لگاریتمیِ تودرتو در همه‌ی foldها شیب بیشتر از ۱ داشت (فشردگی تخمین‌ها)؛ ICC را به‌طور معنی‌دار
+بالا برد (اختلاف +0.014، بازه‌ی +0.003 تا +0.024) و در ابزار نهایی استفاده می‌شود.</p>
+<figure><img src="../Mehrshad/figures/09_ahi_uncertainty.png" style="width:98%"><figcaption>چپ: AHI کاملاً خودکار با بازه‌ی ۹۰٪ (آبی = مطمئن، نارنجی = مرزی). راست: کالیبراسیون احتمال کلاس شدت</figcaption></figure>
+<table class=""><thead><tr><th>عدم‌قطعیت (کاملاً خودکار)</th><th>مقدار</th><th>توضیح</th></tr></thead><tbody><tr><td>پوشش بازه‌ی ۹۰٪</td><td>92٪</td><td>باید حدود ۹۰٪ باشد</td></tr><tr><td>پهنای میانه‌ی بازه</td><td>36 در ساعت</td><td>در AHIهای بالا پهن‌تر (مقیاس لگاریتمی)</td></tr><tr><td>امتیاز Brier (۴ کلاس)</td><td dir="ltr">0.17</td><td>کمتر بهتر است</td></tr><tr><td>شب‌های مطمئن (احتمال ≥ 0.8)</td><td>74٪</td><td>دقت 96٪</td></tr><tr><td>شب‌های مرزی</td><td>26٪</td><td>دقت 62٪ - بازبینی تکنسین</td></tr></tbody></table>
+
+<h3>۵-۳. مرحله‌بندی خواب از EEG (۱۲۶ شب)</h3>
+<table class=""><thead><tr><th>مرحله‌بند</th><th>دقت</th><th>κ (بازه)</th><th>Macro F1</th></tr></thead><tbody><tr><td dir="ltr">DOMINO automatic (DOMINO nights)</td><td>64٪</td><td dir="ltr">0.48 (0.45-0.52)</td><td dir="ltr">0.48</td></tr><tr><td dir="ltr">YASA pre-trained (all nights)</td><td>74٪</td><td dir="ltr">0.65 (0.61-0.67)</td><td dir="ltr">0.68</td></tr><tr><td dir="ltr">LightGBM, our features (all nights)</td><td>77٪</td><td dir="ltr">0.69 (0.66-0.71)</td><td dir="ltr">0.74</td></tr><tr><td dir="ltr">Stacked: ours + YASA (all nights)</td><td>81٪</td><td dir="ltr">0.74 (0.71-0.76)</td><td dir="ltr">0.78</td></tr></tbody></table>
+<p>زمان کل خواب خودکار با ICC 0.984 (خطای میانگین 10 دقیقه) با تکنسین منطبق است.
+توافق بین امتیازدهنده‌های انسانی مراکز مختلف برای ۵ مرحله κ = 0.63 و در برنامه‌ی AASM ۸۲.۶٪ است (Magalang 2013؛ Rosenberg 2013).</p>
+
+<h3>۵-۴. برانگیختگی‌ها (EEG arousal)</h3>
+<p>تشخیص اپک‌های دارای برانگیختگی: فقط باندهای EEG AUROC 0.704، با همه‌ی سیگنال‌ها
+0.827. شاخص برانگیختگی هر شب: ICC 0.91 (با زمان خواب تکنسین) و
+0.89 کاملاً خودکار - بیشتر از توافق بین مراکز انسانی (0.68). افزودن برانگیختگی به مدل آپنه هیچ سودی ندارد.</p>
+
+<h3>۵-۵. حرکات دوره‌ای اندام (PLM)</h3>
+<p>آشکارساز مبتنی بر قاعده (AASM/WASM) + مدل شمارشی؛ امتیازدهی تنفسیِ تکنسین لازم نیست. <b>کنارگذاشتن پای
+پرنویز یا صاف</b> (وقتی پای دیگر سالم است) ICC را در 36 شبِ تک‌پا از 0.58 به 0.74
+و در کل از 0.95 به 0.959 رساند. PLMI > 15: κ 0.73 (حساسیت 0.79،
+ویژگی 0.93). ۹ شب بدون هیچ پای قابل‌استفاده برای بازبینی علامت می‌خورند.</p>
+<figure><img src="../Mehrshad/figures/07_plm_index.png" style="width:92%"><figcaption>شاخص PLM: قاعده (چپ) و مدل شمارشی (راست)، کاملاً خودکار با کنارگذاشتن پای پرنویز</figcaption></figure>
+
+<h3>۵-۶. فراتر از AHI: زیرشاخص‌ها، فنوتیپ‌ها و بار هیپوکسیک</h3>
+<table class=""><thead><tr><th>زیرشاخص (کاملاً خودکار)</th><th>شب</th><th>ICC</th><th>خطای میانگین</th></tr></thead><tbody><tr><td dir="ltr">AHI_REM</td><td dir="ltr">47</td><td dir="ltr">0.90</td><td dir="ltr">10.8</td></tr><tr><td dir="ltr">AHI_NREM</td><td dir="ltr">91</td><td dir="ltr">0.96</td><td dir="ltr">6.4</td></tr><tr><td dir="ltr">AHI_supine</td><td dir="ltr">83</td><td dir="ltr">0.94</td><td dir="ltr">8.9</td></tr><tr><td dir="ltr">AHI_nonsupine</td><td dir="ltr">85</td><td dir="ltr">0.95</td><td dir="ltr">6.7</td></tr></tbody></table>
+<table class=""><thead><tr><th>فنوتیپ (پیشنهادی)</th><th>شب</th><th>دقت</th><th>κ</th></tr></thead><tbody><tr><td dir="ltr">positional OSA</td><td dir="ltr">77</td><td>82٪</td><td dir="ltr">0.60</td></tr><tr><td dir="ltr">REM-related OSA</td><td dir="ltr">47</td><td>77٪</td><td dir="ltr">0.43</td></tr></tbody></table>
+<p>بار هیپوکسیک (Azarbarzin 2019) که پیش‌بینی‌کننده‌ی مرگ قلبی-عروقی است، با «مساحت افت اکسیژن» از اکسیمتر به تنهایی
+(Levy 2021) با ICC 0.97 تخمین زده می‌شود.
+در این جمعیت ارجاعی، بار هیپوکسیک به AHI بسیار نزدیک است (Spearman 0.97).</p>
+
+<h3>۵-۷. پایداری نتایج (۵ تقسیم تصادفی)</h3>
+<table class=""><thead><tr><th>معیار</th><th>میانگین ± انحراف معیار</th><th>کمینه-بیشینه</th></tr></thead><tbody><tr><td dir="ltr">apnea epoch AUROC</td><td dir="ltr">0.920 ± 0.001</td><td dir="ltr">0.919-0.922</td></tr><tr><td dir="ltr">AHI ICC</td><td dir="ltr">0.945 ± 0.003</td><td dir="ltr">0.942-0.950</td></tr><tr><td dir="ltr">AHI MAE</td><td dir="ltr">7.146 ± 0.286</td><td dir="ltr">6.788-7.475</td></tr><tr><td dir="ltr">severity correct</td><td dir="ltr">0.887 ± 0.012</td><td dir="ltr">0.870-0.902</td></tr><tr><td dir="ltr">severity κw</td><td dir="ltr">0.874 ± 0.013</td><td dir="ltr">0.855-0.889</td></tr><tr><td dir="ltr">staging κ</td><td dir="ltr">0.737 ± 0.003</td><td dir="ltr">0.734-0.740</td></tr><tr><td dir="ltr">arousal index ICC</td><td dir="ltr">0.913 ± 0.003</td><td dir="ltr">0.911-0.918</td></tr><tr><td dir="ltr">PLM index ICC</td><td dir="ltr">0.934 ± 0.026</td><td dir="ltr">0.890-0.952</td></tr><tr><td dir="ltr">PLMI>15 κ</td><td dir="ltr">0.716 ± 0.035</td><td dir="ltr">0.684-0.754</td></tr></tbody></table>
+<p>همه‌ی نتایج اصلی با عوض‌شدن تقسیم کمتر از 0.01 تغییر می‌کنند؛ فقط PLM ناپایدارتر است. مدل bi-GRU روی کل شب
+برای آپنه (0.912 در برابر 0.920) و مرحله‌بندی (0.709 در برابر 0.737) بهتر از LightGBM نبود.</p>
+
+<h3>۵-۸. در مقایسه با مقالات</h3>
+<table class="small"><thead><tr><th>معیار</th><th>مقدار منتشرشده</th><th>منبع</th><th>این پروژه</th></tr></thead><tbody><tr><td>توافق AHI (ICC)</td><td dir="ltr">0.95 (0.91-0.98) between 9 international centres</td><td dir="ltr">Magalang 2013</td><td dir="ltr">0.956 (fully automatic)</td></tr><tr><td>مرحله‌بندی ۵ مرحله‌ای (κ)</td><td dir="ltr">0.63 between centres; 82.6 % epoch agreement (AASM program)</td><td dir="ltr">Magalang 2013; Rosenberg 2013</td><td dir="ltr">0.74; 81 % accuracy</td></tr><tr><td>مرحله‌ی N1 (κ)</td><td dir="ltr">0.31</td><td dir="ltr">Magalang 2013</td><td dir="ltr">N1 F1 0.53</td></tr><tr><td>شاخص برانگیختگی (ICC)</td><td dir="ltr">0.68 (0.50-0.85)</td><td dir="ltr">Magalang 2013</td><td dir="ltr">0.89 (fully automatic)</td></tr><tr><td dir="ltr">ODI (ICC)</td><td dir="ltr">0.97 (0.93-0.99)</td><td dir="ltr">Magalang 2013</td><td dir="ltr">see section 4</td></tr><tr><td>اپک‌های هیپوپنه (κ)</td><td dir="ltr">0.57 (65.4 % agreement)</td><td dir="ltr">Rosenberg 2014</td><td dir="ltr">apnea/hypopnea epochs κ 0.65</td></tr><tr><td>AHI، یادگیری عمیق روی PSG (ICC)</td><td dir="ltr">0.985</td><td dir="ltr">Park 2024</td><td dir="ltr">0.95</td></tr><tr><td>AHI از اکسیمتری با شبکه‌ی عصبی (ICC؛ شدت درست)</td><td dir="ltr">0.94-0.96; 86-91 %</td><td dir="ltr">Nikkonen 2019</td><td dir="ltr">0.95; 87 %</td></tr><tr><td>شدت OSA، یادگیری عمیق (دقت)</td><td dir="ltr">93 %</td><td dir="ltr">Yook 2024</td><td dir="ltr">87 %</td></tr></tbody></table>
+
+<h2 class="pb">۶. ابزار نهایی برای یک شب جدید</h2>
+<p><code>python scripts/predict_night.py night.edf --out prediction/</code> - ورودی فقط یک فایل EDF از DOMINO است.
+خروجی: زمان و ساختار خواب، AHI با بازه‌ی ۹۰٪ و احتمال هر کلاس شدت (و برچسب «مطمئن/مرزی»)، AHI در REM/NREM و
+طاق‌باز/غیرطاق‌باز با پیشنهاد فنوتیپ، ODI3/ODI4، T90، مساحت افت اکسیژن، شاخص برانگیختگی، شاخص PLM و کیفیت
+سیگنال هر پا. ویژگی‌هایی که از EDF ساخته می‌شوند با خط پردازش آموزش یکسان‌اند (r = 1.00؛ SpO2: 0.95-0.98).</p>
+<figure><img src="../Mehrshad/figures/05_example_report.png" style="width:88%"><figcaption>گزارش خودکار برای فردی که در آموزش نبود</figcaption></figure>
+
+<h2>۷. محدودیت‌ها</h2>
+<ul>
+<li>تک‌مرکزی و یک تیم امتیازدهی: مدل سبکِ امتیازدهی همین آزمایشگاه را یاد می‌گیرد؛ اعتبارسنجی خارجی انجام نشده.</li>
+<li>جمعیت ارجاعی: فقط ۸ شب تشخیصی با AHI زیر ۵؛ مرز نرمال/خفیف کمترین نمونه را دارد.</li>
+<li>آپنه‌ی مرکزی (۲۷۱ اپک) و RERA نادرند و مدل جداگانه ندارند؛ شب‌های تیتراسیون برای رویدادها مدل نشده‌اند.</li>
+<li>فنوتیپ‌های وضعیتی و REM فقط «پیشنهاد» هستند (κ متوسط)؛ ارزش پیش‌آگهیِ بار هیپوکسیک اینجا قابل آزمون نیست (بدون داده‌ی پیامد).</li>
+</ul>
+
+<h2>۸. قدم‌های بعدی (به ترتیب ارزش)</h2>
+<ol>
+<li><b>شب‌های بیشتر</b>، به‌خصوص نرمال/خفیف و اختلالات غیر OSA.</li>
+<li>پرسیدن از آزمایشگاه درباره‌ی ۱۲ شبِ بازبینی‌نشده (امتیازدهی آن‌ها داده را بیشتر می‌کند).</li>
+<li>شب دوم برای بیماران مرزی: تفاوت شب‌به‌شب بزرگ‌ترین منبع عدم‌قطعیت است.</li>
+<li>اعتبارسنجی خارجی / پیش‌آموزش روی داده‌های عمومی (NSRR، PhysioNet).</li>
+<li>بررسی سنسورهای پا در ۹ شبی که هیچ کانال پای قابل‌استفاده‌ای ندارند.</li>
+</ol>
+
+<h2>۹. مراجع اصلی (همه در پوشه‌ی book/)</h2>
+<p class="small">Berry 2012 (قواعد AASM) · Kapur 2017 (راهنمای تشخیص OSA) · Magalang 2013 و Rosenberg 2013/2014 (توافق بین امتیازدهنده‌ها) ·
+Malhotra 2021 (فراتر از AHI) · Azarbarzin 2019 (بار هیپوکسیک) · Levy 2021 (شاخص‌های اکسیمتری) · Nikkonen 2019، Park 2024، Yook 2024
+(تشخیص خودکار آپنه) · Vallat 2021 (YASA) · Ferri 2016 (حرکات پا، WASM) · Brink-Kjaer 2020 (برانگیختگی) · Saeb 2017، Kapoor 2023،
+Varoquaux 2018، Van Calster 2019، Koo 2016، Riley 2020، Collins 2024 (آمار و گزارش‌دهی) · Ke 2017 (LightGBM) · Grinsztajn 2022.</p>
+
+<h2>پیوست: نقشه‌ی مخزن</h2>
+<table class=""><thead><tr><th>پوشه</th><th>محتوا</th></tr></thead><tbody><tr><td dir="ltr">data/</td><td>نوت‌بوک‌های ۰۱ تا ۰۶: کیفیت داده، آمار بیماران، برچسب‌ها، سیگنال‌ها، طراحی مطالعه، بازبینی برچسب‌ها</td></tr><tr><td dir="ltr">Mehrshad/</td><td>نوت‌بوک‌های ۰۱ تا ۰۹: آپنه، یادگیری عمیق، AHI، مرحله‌بندی، مدل نهایی، برانگیختگی، PLM، پایداری، عدم‌قطعیت و شاخص‌های بالینی</td></tr><tr><td dir="ltr">src/sleeplab/</td><td>پکیج پایتون: خواننده‌ها، ویژگی‌ها، مدل‌ها، ارزیابی، اکسیمتری، PLM، پیش‌بینی</td></tr><tr><td dir="ltr">scripts/</td><td>ساخت دیتاست، ویژگی‌ها، بازبینی برچسب‌ها، آموزش مدل نهایی، پیش‌بینی یک شب، دانلود مقالات</td></tr><tr><td dir="ltr">docs/</td><td>مقدمه‌ی پزشکی خواب، فرمت فایل‌های DOMINO، منابع داده، حریم خصوصی</td></tr><tr><td dir="ltr">book/</td><td>۶۲ مرجع، ۳۷ PDF آزاد</td></tr><tr><td dir="ltr">report/</td><td>همین گزارش و اسکریپت ساخت آن</td></tr></tbody></table>
+</body></html>

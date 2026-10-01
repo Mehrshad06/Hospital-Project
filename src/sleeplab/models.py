@@ -70,6 +70,40 @@ def apply_ahi_calibration(est, cal: dict | None):
     return np.clip(np.expm1(cal["a"] + cal["b"] * np.log1p(np.asarray(est, float))), 0, None)
 
 
+SEVERITY_EDGES = (5.0, 15.0, 30.0)
+SEVERITY_CLASSES = ("normal", "mild", "moderate", "severe")
+
+
+def ahi_log_residuals(est, ref) -> np.ndarray:
+    """log(AHI+1) - log(estimate+1) of out-of-fold (calibrated) estimates on training nights."""
+    est, ref = np.asarray(est, float), np.asarray(ref, float)
+    ok = np.isfinite(est) & np.isfinite(ref)
+    return np.log1p(ref[ok]) - np.log1p(est[ok])
+
+
+def ahi_interval(est, residuals, alpha: float = 0.10):
+    """Split-conformal prediction interval for the AHI (Vovk et al.; Angelopoulos & Bates 2021), on the log
+    scale: residuals of out-of-fold estimates of *other* people, finite-sample (n+1) correction.
+    Returns (low, high)."""
+    r = np.sort(np.asarray(residuals, float))
+    n = len(r)
+    k_lo = int(np.floor((n + 1) * alpha / 2)) - 1
+    k_hi = int(np.ceil((n + 1) * (1 - alpha / 2))) - 1
+    q_lo = r[k_lo] if k_lo >= 0 else -np.inf
+    q_hi = r[k_hi] if k_hi < n else np.inf
+    e = np.log1p(np.asarray(est, float))
+    return np.clip(np.expm1(e + q_lo), 0, None), np.expm1(e + q_hi)
+
+
+def severity_probabilities(est, residuals) -> np.ndarray:
+    """P(normal, mild, moderate, severe) per estimate: the share of out-of-fold residuals that would put the
+    true AHI in each class (empirical predictive distribution). Shape [n, 4]."""
+    e = np.log1p(np.atleast_1d(np.asarray(est, float)))[:, None]
+    vals = np.expm1(e + np.asarray(residuals, float)[None, :])
+    cls = np.digitize(vals, SEVERITY_EDGES)
+    return np.stack([(cls == k).mean(1) for k in range(4)], 1)
+
+
 def oof_night_ahi(D: pd.DataFrame, feat: list[str], n_splits: int = 5, seed: int = 0) -> pd.Series:
     """Out-of-fold per-night AHI (Poisson count model, scored sleep time) for the nights in ``D``."""
     cnt = np.zeros(len(D))

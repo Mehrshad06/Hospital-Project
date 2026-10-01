@@ -23,11 +23,12 @@ trusted for a small, single-centre cohort. Team proposal: `Proposal.pdf`
 | `C:\Me\Hosbital_Rasol\2\main\1..25\` | working copy of the 25 exported nights (EDF + XLSX; folder 1 also has the native DOMINO folder of that night) | no |
 | `C:\Me\Hosbital_Rasol\2\main\00\` | previous modelling version (v1 notebooks 01-08) - superseded, kept locally | no |
 | `C:\Me\Hosbital_Rasol\2\app\` | photos of the DOMINO software at the hospital (contain names - only redacted crops are in `docs/images`) | no |
-| `C:\Me\Hosbital_Rasol\2\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py`; `label_audit.csv` (review status per night) from `scripts/audit_labels.py` | no |
-| `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), `arousal_features.parquet`, `plm_counts.parquet`, out-of-fold predictions, YASA probabilities, CNN window tensor (all rebuilt automatically when missing) | no |
-| `C:\Me\Hosbital_Rasol\2\private\id_key.csv` | the only name ↔ ID link | **never** |
+| `C:\Me\Hosbital_Rasol\2\main\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py`; `label_audit.csv` (review status per night) from `scripts/audit_labels.py` | no |
+| `C:\Me\Hosbital_Rasol\2\main\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), `arousal_features.parquet`, `plm_counts.parquet`, out-of-fold predictions, YASA probabilities, CNN window tensor (all rebuilt automatically when missing) | no |
+| `C:\Me\Hosbital_Rasol\2\main\private\id_key.csv` | the only name ↔ ID link | **never** |
 
-Paths are set in `src/sleeplab/config.py` and can be overridden with environment variables
+Exactly which raw files are used, and why: [`docs/data_sources.en.md`](docs/data_sources.en.md); the data folder
+itself is described in `2\main\DATA_LAYOUT.md`. Paths are set in `src/sleeplab/config.py` and can be overridden with environment variables
 `SLEEPLAB_EXPORT_ROOT`, `SLEEPLAB_DOMINO_ROOT`, `SLEEPLAB_DATASET_ROOT`, `SLEEPLAB_PRIVATE_ROOT`,
 `SLEEPLAB_CACHE_ROOT`.
 
@@ -40,7 +41,8 @@ requirements.txt          pinned environment
 book/                     literature: 62 references, 37 open-access PDFs, catalog.csv, reading path
 data/                     data analysis notebooks 01-06 (+ figures/, tables/ with aggregate results only)
 docs/                     sleep-medicine primer, DOMINO export & file formats, privacy rules
-Mehrshad/                 modelling notebooks 01-08, results/, figures/, models/ (final model bundle)
+Mehrshad/                 modelling notebooks 01-09, results/, figures/, models/ (final model bundle)
+report/                   Persian PDF summary of the whole project + build_report.py (numbers read from the result tables)
 scripts/                  build_dataset.py, build_features.py, audit_labels.py, fetch_papers.py,
                           train_final_models.py, predict_night.py
 src/sleeplab/             the Python package used everywhere:
@@ -51,6 +53,7 @@ src/sleeplab/             the Python package used everywhere:
     inference   EDF -> predictions         anonymize  IDs & identifier scan   plotting  figure style
     limb        leg-movement / PLM detector (AASM/WASM rule, threshold grid, per-epoch counts)
     sequence    whole-night bi-GRU (tested in Mehrshad/08, not used in the final models)
+    oximetry    ODI3/ODI4, T90, desaturation area, hypoxic burden (Azarbarzin 2019)
 ```
 
 **Documentation convention:** every README/doc exists twice - Persian as the main file (`README.md`,
@@ -97,6 +100,7 @@ Notebooks, code and figure labels are English.
 | PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.951 vs 0.952) and works on a new EDF |
 | Leg-quality gating: when one leg channel is noisy (> 3 µV) or flat, detect on the other leg only | ICC on the 36 one-leg nights 0.58 → 0.74, overall 0.951 → 0.959; nights without any usable leg (9) are flagged |
 | Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |
+| Every AHI is reported with a 90 % split-conformal interval and severity-class probabilities (residuals of out-of-fold estimates on other people) | coverage 92 %; 74 % of nights confident with 96 % accuracy, the rest flagged for review (`Mehrshad/09`) |
 | No whole-night sequence model (bi-GRU) | tested on the same folds: worse than LightGBM for apnea epochs and staging, no gain when averaged (`Mehrshad/08`) |
 
 ## 6. Environment
@@ -109,11 +113,12 @@ Notebooks, code and figure labels are English.
 ## 7. How to rebuild everything
 
 ```bash
-python scripts/build_dataset.py --workers 6      # ~5 min: 2/dataset + private/id_key.csv
-python scripts/build_features.py --workers 8     # ~30 s: 2/cache/epoch_features.parquet
-python scripts/audit_labels.py                   # review status of every night -> 2/dataset/label_audit.csv
+python scripts/build_dataset.py --workers 6      # ~5 min: 2/main/dataset + 2/main/private/id_key.csv
+python scripts/build_features.py --workers 8     # ~30 s: 2/main/cache/epoch_features.parquet
+python scripts/audit_labels.py                   # review status of every night -> 2/main/dataset/label_audit.csv
 # data/01-06 and Mehrshad/01-08 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02,
-# 05 needs 03-04, 06 needs 01; 07 needs only the features; 08 needs 01, 03, 04)
+# 05 needs 03-04, 06 needs 01; 07 needs only the features; 08 needs 01, 03, 04; 09 needs 04)
+python report/build_report.py                    # report/Hospital_PSG_summary_fa.pdf
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/
 python scripts/fetch_papers.py                   # refresh book/
@@ -128,7 +133,9 @@ EEG alone detects apnea only weakly (AUROC 0.62) and adds nothing on top of resp
 a raw-signal CNN (0.87) nor a whole-night bi-GRU beats LightGBM. EEG arousals: AUROC 0.83 (EEG alone
 0.70), fully automatic arousal index ICC 0.89. PLM from the leg EMG with leg-quality gating: PLM index
 ICC 0.93 ± 0.03 over 5 splits, PLMI > 15/h κ 0.72 ± 0.04. `predict_night.py` reports all of these plus per-leg signal
-quality. The spread of every headline number over 5 random splits is in `Mehrshad/08`. Details:
+quality, a 90 % AHI interval with severity probabilities (74 % of nights confident, 96 % correct),
+REM/positional sub-indices and oximetry biomarkers (`Mehrshad/09`). The spread of every headline number
+over 5 random splits is in `Mehrshad/08`. Whole picture in Persian: `report/Hospital_PSG_summary_fa.pdf`. Details:
 `Mehrshad/README.en.md`.
 
 Open items, in order of value:

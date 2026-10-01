@@ -11,16 +11,17 @@ from pathlib import Path
 # --------------------------------------------------------------------------------------
 # Data locations (outside the git repository)
 # --------------------------------------------------------------------------------------
-#: Domino "Export Raw Data" (EDF) + "Export Analysis Data" (XLSX), one numbered folder per night (1..25).
+#: Working data folder. Domino "Export Raw Data" (EDF) + "Export Analysis Data" (XLSX), one numbered folder
+#: per night (1..25); every derived data product lives below it as well (dataset/, cache/, private/).
 EXPORT_ROOT = Path(os.environ.get("SLEEPLAB_EXPORT_ROOT", r"C:\Me\Hosbital_Rasol\2\main"))
 #: Full Domino patient database copied from the hospital PC. READ-ONLY - never write here.
 DOMINO_ROOT = Path(os.environ.get("SLEEPLAB_DOMINO_ROOT", r"C:\Me\Hosbital_Rasol\1_dont_edit\00000"))
 #: Anonymised, analysis-ready dataset produced by ``scripts/build_dataset.py``.
-DATASET_ROOT = Path(os.environ.get("SLEEPLAB_DATASET_ROOT", r"C:\Me\Hosbital_Rasol\2\dataset"))
+DATASET_ROOT = Path(os.environ.get("SLEEPLAB_DATASET_ROOT", r"C:\Me\Hosbital_Rasol\2\main\dataset"))
 #: Pseudonymisation key (name -> ID) and other identifying material. Never commit.
-PRIVATE_ROOT = Path(os.environ.get("SLEEPLAB_PRIVATE_ROOT", r"C:\Me\Hosbital_Rasol\2\private"))
+PRIVATE_ROOT = Path(os.environ.get("SLEEPLAB_PRIVATE_ROOT", r"C:\Me\Hosbital_Rasol\2\main\private"))
 #: Large intermediate files (feature tables, caches) that should not go to git.
-CACHE_ROOT = Path(os.environ.get("SLEEPLAB_CACHE_ROOT", r"C:\Me\Hosbital_Rasol\2\cache"))
+CACHE_ROOT = Path(os.environ.get("SLEEPLAB_CACHE_ROOT", r"C:\Me\Hosbital_Rasol\2\main\cache"))
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

@@ -14,7 +14,7 @@
    * `Sxxx` - یک فرد (هر فرد می‌تواند چند شب داشته باشد)،
    * `P01` تا `P25` - شب‌های خروجی‌گرفته‌شده (همان شماره‌ی پوشه‌های `1` تا `25`)،
    * `D001` تا `D113` - شب‌هایی که از پایگاه‌داده‌ی DOMINO استخراج شده (به ترتیب زمانی).
-3. **تنها پیوند بین شناسه و هویت** فایل `C:\Me\Hosbital_Rasol\2\private\id_key.csv` است (که
+3. **تنها پیوند بین شناسه و هویت** فایل `C:\Me\Hosbital_Rasol\2\main\private\id_key.csv` است (که
    `scripts/build_dataset.py` می‌سازد). هرگز کپی، چاپ یا commit نشود.
 4. **هرگز مسیر داده‌ی خام را در نوت‌بوک چاپ نکنید** - اسم پوشه‌ها و فایل‌ها اسم بیمار دارند. مسیرها را از
    طریق `sleeplab.config` / فایل کلید بخوانید و نمایششان ندهید.
@@ -30,9 +30,9 @@
 |---|---|
 | `C:\Me\Hosbital_Rasol\1_dont_edit\` | نسخه‌های اصلی از بیمارستان (هرگز تغییر داده نمی‌شوند) |
 | `C:\Me\Hosbital_Rasol\2\main\` | نسخه‌ی کاری ۲۵ شب خروجی‌گرفته‌شده (EDF + XLSX) |
-| `C:\Me\Hosbital_Rasol\2\dataset\` | دیتاست بی‌نام (فقط شناسه)، ساخته‌ی `scripts/build_dataset.py` |
-| `C:\Me\Hosbital_Rasol\2\cache\` | جدول‌های ویژگی، پیش‌بینی‌های خارج از fold، خروجی‌های YASA |
-| `C:\Me\Hosbital_Rasol\2\private\` | `id_key.csv` - کلید شبه‌ناشناس‌سازی |
+| `C:\Me\Hosbital_Rasol\2\main\dataset\` | دیتاست بی‌نام (فقط شناسه)، ساخته‌ی `scripts/build_dataset.py` |
+| `C:\Me\Hosbital_Rasol\2\main\cache\` | جدول‌های ویژگی، پیش‌بینی‌های خارج از fold، خروجی‌های YASA |
+| `C:\Me\Hosbital_Rasol\2\main\private\` | `id_key.csv` - کلید شبه‌ناشناس‌سازی |
 
 ## بررسی قبل از هر commit
 
