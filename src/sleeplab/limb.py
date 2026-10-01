@@ -28,7 +28,7 @@ NOISY_REST_UV = 3.0  # leg resting level above which automatic PLM scoring is un
 DEAD_REST_UV = 0.05  # below this the channel is flat / disconnected
 # Leg-quality gating: when one leg is noisy (> NOISY_REST_UV) or dead and the other is good, detect on the
 # good leg only instead of merging the false detections of the bad one (decided in Mehrshad/07).
-GATE_LEGS = False
+GATE_LEGS = True
 
 
 def leg_envelope(x: np.ndarray, fs: float, win_s: float = 0.25) -> np.ndarray:
@@ -198,15 +198,15 @@ def plm_cache_name() -> str:
 
 
 def leg_quality(leg_l, leg_r, fs: float, gate: bool | None = None) -> str:
-    """Leg-EMG quality label for reports: 'ok', 'one leg noisy or dead - PLM index from the other leg',
-    or 'noisy - PLM index unreliable, review manually'."""
+    """Leg-EMG quality label for reports: 'ok', 'one leg noisy or flat - PLM index from the other leg',
+    or 'no usable leg (noisy or flat) - PLM index unreliable, review manually'."""
     levels = leg_rest_levels(leg_l, leg_r, fs)
     good = sum(DEAD_REST_UV < r <= NOISY_REST_UV for r in levels)
     if levels and good == len(levels) == 2:
         return "ok"
     if good >= 1 and (GATE_LEGS if gate is None else gate):
-        return "one leg noisy or dead - PLM index from the other leg"
-    return "noisy - PLM index unreliable, review manually"
+        return "one leg noisy or flat - PLM index from the other leg"
+    return "no usable leg (noisy or flat) - PLM index unreliable, review manually"
 
 
 def recording_plm_table(rec_id: str) -> pd.DataFrame:

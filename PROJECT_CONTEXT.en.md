@@ -94,7 +94,8 @@ Notebooks, code and figure labels are English.
 | LightGBM as the main model (apnea, event counts, staging) | best and fastest; a raw-signal CNN (AUROC 0.83) and a CNN+LightGBM ensemble (0.88) were tested and are worse than LightGBM alone (0.89) |
 | Indices (AHI, arousal, PLM) from Poisson count models summed over sleep epochs | counts events the AASM way; beats summing probabilities for AHI (ICC 0.80 vs 0.74) |
 | No AHI recalibration | nested isotonic/log-linear recalibration does not improve agreement, it only trades sensitivity for specificity (`Mehrshad/03`) |
-| PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.943 vs 0.945) and works on a new EDF; nights with a leg resting level > 3 µV are flagged, not trusted |
+| PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.951 vs 0.952) and works on a new EDF |
+| Leg-quality gating: when one leg channel is noisy (> 3 µV) or flat, detect on the other leg only | ICC on the 36 one-leg nights 0.58 → 0.74, overall 0.951 → 0.959; nights without any usable leg (9) are flagged |
 | Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |
 | No whole-night sequence model (bi-GRU) | tested on the same folds: worse than LightGBM for apnea epochs and staging, no gain when averaged (`Mehrshad/08`) |
 
@@ -120,19 +121,24 @@ python scripts/fetch_papers.py                   # refresh book/
 
 ## 8. Status and next steps
 
-Current results (5-fold CV by person, 95 % CIs over people): apnea epochs AUROC 0.891 (0.856-0.920);
-AHI per night ICC 0.80, severity class 78-81 % correct; sleep staging κ 0.73; fully automatic AHI
-(no technician) ICC 0.80. EEG alone detects apnea only weakly (AUROC 0.58) and adds nothing on top of
-respiratory signals; a raw-signal CNN (0.83) does not beat LightGBM. EEG arousals: AUROC 0.82 (EEG
-alone 0.71), fully automatic arousal index ICC 0.89. PLM from the leg EMG: fully automatic PLM index
-ICC 0.94, PLMI > 15/h κ 0.68 (unstable ±0.05 with 37 positive nights). `predict_night.py` reports all
-of these plus a leg-signal quality flag. Details: `Mehrshad/README.en.md`.
+Current results (126 technician-scored nights; 5-fold CV by person, 95 % CIs over people): apnea epochs
+AUROC 0.920 (0.903-0.935); AHI per night ICC 0.95 (Poisson + nested log-linear calibration), severity
+class 87 % correct (κw 0.86); sleep staging κ 0.74; **fully automatic AHI** (no technician) ICC 0.956.
+EEG alone detects apnea only weakly (AUROC 0.62) and adds nothing on top of respiratory signals; neither
+a raw-signal CNN (0.87) nor a whole-night bi-GRU beats LightGBM. EEG arousals: AUROC 0.83 (EEG alone
+0.70), fully automatic arousal index ICC 0.89. PLM from the leg EMG with leg-quality gating: PLM index
+ICC 0.93 ± 0.03 over 5 splits, PLMI > 15/h κ 0.72 ± 0.04. `predict_night.py` reports all of these plus per-leg signal
+quality. The spread of every headline number over 5 random splits is in `Mehrshad/08`. Details:
+`Mehrshad/README.en.md`.
 
 Open items, in order of value:
 
-1. **More nights** exported from DOMINO (normal/mild OSA and non-OSA disorders are rare) - `docs/domino_export_and_formats.en.md`.
-2. External validation / pre-training on public PSG (NSRR SHHS/MESA, PhysioNet) - `book/06_tools_and_datasets`.
-3. Event-level (second-resolution) detection instead of 30-s epochs; RERA and central-apnea specific models.
-4. Leg EMG: remove ECG artefacts / detect bad electrode contact to recover the 14 noisy-leg nights (PLMD is done otherwise).
-5. Other disorders (REM sleep behaviour disorder, narcolepsy) once enough cases exist.
-6. A second scorer for a subset of nights to measure inter-rater agreement in this lab.
+1. **More nights** exported from DOMINO (normal/mild OSA and non-OSA disorders are rare: only 8
+   diagnostic nights with AHI < 5/h) - `docs/domino_export_and_formats.en.md`.
+2. Ask the sleep lab about the 12 nights with unreviewed automatic scoring (`data/06`): if they are
+   scored, they become usable (and their reports may need a second look).
+3. External validation / pre-training on public PSG (NSRR SHHS/MESA, PhysioNet) - `book/06_tools_and_datasets`.
+4. Event-level (second-resolution) detection instead of 30-s epochs; RERA and central-apnea specific models.
+5. Leg EMG: 9 nights have no usable leg channel (flat or noisy) - check the sensor set-up of those nights.
+6. Other disorders (REM sleep behaviour disorder, narcolepsy) once enough cases exist.
+7. A second scorer for a subset of nights to measure inter-rater agreement in this lab.

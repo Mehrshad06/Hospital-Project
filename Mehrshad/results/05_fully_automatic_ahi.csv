@@ -1,13 +1,13 @@
-,0
-n,100.0
-n_skipped,1.0
-pearson_r,0.819
-spearman_rho,0.802
-icc_2_1,0.804
-mae,11.047
-bias,-0.343
-loa_low,-39.962
-loa_high,39.276
-severity_accuracy,0.78
-severity_kappa_linear,0.682
-osa_ge15_accuracy,0.83
+,without calibration,with nested calibration (deployed)
+n,92.0,92.0
+n_skipped,0.0,0.0
+pearson_r,0.957,0.956
+spearman_rho,0.962,0.962
+icc_2_1,0.939,0.956
+mae,7.501,6.72
+bias,-2.933,-0.972
+loa_low,-24.349,-21.143
+loa_high,18.482,19.199
+severity_accuracy,0.87,0.87
+severity_kappa_linear,0.855,0.859
+osa_ge15_accuracy,0.902,0.902

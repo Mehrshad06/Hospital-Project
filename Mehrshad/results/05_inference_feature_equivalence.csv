@@ -1,4 +1,4 @@
 family,features,median_r,share_r_ge_099,worst_median_r
 PLM detector counts,96,1.0,1.0,1.0
-apnea / staging features,134,1.0,0.925,0.946
+apnea / staging features,134,1.0,0.925,0.954
 arousal jump features,25,1.0,1.0,1.0
