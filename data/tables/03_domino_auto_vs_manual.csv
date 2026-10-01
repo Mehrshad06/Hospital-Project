@@ -1,8 +1,8 @@
 ,0
-staging: accuracy,0.658
-staging: Cohen's kappa (pooled),0.504
-staging: median per-night kappa,0.466
-apnea epochs: sensitivity,0.387
-apnea epochs: PPV,0.707
-apnea epochs: kappa,0.322
-apnea epochs: F1,0.5
+staging: accuracy,0.639
+staging: Cohen's kappa (pooled),0.479
+staging: median per-night kappa,0.449
+apnea epochs: sensitivity,0.383
+apnea epochs: PPV,0.703
+apnea epochs: kappa,0.306
+apnea epochs: F1,0.496

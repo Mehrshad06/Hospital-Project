@@ -19,7 +19,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from . import dataset, features, limb
+from . import dataset, features, limb, models
 from .channels import EDF_ALIASES, EDF_DIFF, TARGET_FS, envelope, heart_rate_from_ecg, resample
 from .config import EPOCH_S, RESP_FS, SLEEP_STAGES
 from .export import ExportedNight
@@ -161,7 +161,8 @@ class NightPredictor:
         sleep = ep.stage.isin(SLEEP_STAGES)
         tst_h = sleep.sum() * EPOCH_S / 3600
         per_h = lambda col: float(ep.loc[sleep, col].sum() / tst_h) if tst_h > 0 else np.nan
-        ahi = per_h("expected_events")
+        ahi_raw = per_h("expected_events")
+        ahi = float(models.apply_ahi_calibration(ahi_raw, self.b.get("ahi_calibration"))) if np.isfinite(ahi_raw) else np.nan
         spo2 = sig["arrays"]["slow"][0][0]
         summary = {
             "recording_hours": round(sig["duration_s"] / 3600, 2), "montage": sig["montage"],
@@ -169,6 +170,7 @@ class NightPredictor:
             "sleep_efficiency_pct": round(100 * sleep.mean(), 1),
             **{f"{s}_pct_of_sleep": round(100 * (ep.stage == s).sum() / max(sleep.sum(), 1), 1) for s in SLEEP_STAGES},
             "estimated_AHI": round(ahi, 1), "estimated_severity": dataset.severity(ahi),
+            "estimated_AHI_before_calibration": round(ahi_raw, 1),
             "epochs_with_event_pct": round(100 * float((ep.loc[sleep, "p_event"] >= 0.5).mean()), 1),
             "mean_SpO2": round(float(np.nanmean(spo2)), 1), "min_SpO2": round(float(np.nanmin(spo2)), 1) if np.isfinite(spo2).any() else None,
         }
@@ -179,16 +181,17 @@ class NightPredictor:
             ep["expected_arousals"] = self.b["arousal_count"].predict(Xr)
             summary["estimated_arousal_index"] = round(per_h("expected_arousals"), 1)
         if "plm_count" in self.b:
-            lms, rest = limb.detect_grid(exg[en.index("LEG_L")], exg[en.index("LEG_R")], efs)
+            gate = self.b["meta"].get("leg_gating", False)       # same leg mode as in training
+            L_, R_ = exg[en.index("LEG_L")], exg[en.index("LEG_R")]
+            lms, rest = limb.detect_grid(L_, R_, efs, gate=gate)
             pc = limb.plm_context(limb.epoch_counts(lms, n_ep))
             Xp = pd.concat([feat, pc], axis=1).assign(leg_rest_uv=rest).reindex(columns=self.b["plm_features"])
             ep["expected_plm"] = self.b["plm_count"].predict(Xp)
             plmi = per_h("expected_plm")
-            noisy = not np.isfinite(rest) or rest > self.b["meta"].get("leg_noisy_rest_uv", limb.NOISY_REST_UV)
             summary.update({
                 "estimated_PLM_index": round(plmi, 1), "PLM_index_above_15": bool(plmi > 15),
-                "leg_EMG_rest_uV": round(rest, 2) if np.isfinite(rest) else None,
-                "leg_EMG_quality": "noisy - PLM index unreliable, review manually" if noisy else "ok"})
+                "leg_EMG_rest_uV": [round(r, 2) for r in limb.leg_rest_levels(L_, R_, efs)],
+                "leg_EMG_quality": limb.leg_quality(L_, R_, efs, gate=gate)})
         summary.update({
             "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
             "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
@@ -225,7 +228,7 @@ def plot_report(res: NightResult, path: Path) -> Path:
     if "estimated_arousal_index" in s:
         title += f"\nArousal index {s['estimated_arousal_index']}/h"
     if "estimated_PLM_index" in s:
-        title += f" · PLM index {s['estimated_PLM_index']}/h" + ("" if s["leg_EMG_quality"] == "ok" else " (leg EMG noisy - review)")
+        title += f" · PLM index {s['estimated_PLM_index']}/h" + {"ok": ""}.get(s["leg_EMG_quality"], " (" + s["leg_EMG_quality"].split(" - ")[0] + ")")
     fig.suptitle(title, x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.savefig(path, bbox_inches="tight", dpi=130)
     plt.close(fig)

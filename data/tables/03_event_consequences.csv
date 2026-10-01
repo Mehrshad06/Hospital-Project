@@ -1,5 +1,5 @@
 type,n,desat_within_60s_pct,median_delay_to_desat_s,arousal_within_60s_pct,median_delay_to_arousal_s,neither_pct
-Central Apnea,331,78.2,5.4,94.3,5.1,1.2
-Hypopnea,12362,38.1,5.4,86.7,6.1,9.5
+Central Apnea,330,78.2,5.4,94.2,5.1,1.2
+Hypopnea,12289,37.8,5.4,86.6,6.2,9.6
 Mixed Apnea,124,92.7,1.8,97.6,2.5,0.8
-Obstructive Apnea,6136,80.5,4.3,93.7,3.1,2.0
+Obstructive Apnea,6120,80.5,4.3,93.7,3.1,2.0

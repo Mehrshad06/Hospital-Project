@@ -23,7 +23,7 @@ trusted for a small, single-centre cohort. Team proposal: `Proposal.pdf`
 | `C:\Me\Hosbital_Rasol\2\main\1..25\` | working copy of the 25 exported nights (EDF + XLSX; folder 1 also has the native DOMINO folder of that night) | no |
 | `C:\Me\Hosbital_Rasol\2\main\00\` | previous modelling version (v1 notebooks 01-08) - superseded, kept locally | no |
 | `C:\Me\Hosbital_Rasol\2\app\` | photos of the DOMINO software at the hospital (contain names - only redacted crops are in `docs/images`) | no |
-| `C:\Me\Hosbital_Rasol\2\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py` | no |
+| `C:\Me\Hosbital_Rasol\2\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py`; `label_audit.csv` (review status per night) from `scripts/audit_labels.py` | no |
 | `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), `arousal_features.parquet`, `plm_counts.parquet`, out-of-fold predictions, YASA probabilities, CNN window tensor (all rebuilt automatically when missing) | no |
 | `C:\Me\Hosbital_Rasol\2\private\id_key.csv` | the only name ↔ ID link | **never** |
 
@@ -38,10 +38,10 @@ README.md                 overview + headline results
 PROJECT_CONTEXT.md        this file
 requirements.txt          pinned environment
 book/                     literature: 62 references, 37 open-access PDFs, catalog.csv, reading path
-data/                     data analysis notebooks 01-05 (+ figures/, tables/ with aggregate results only)
+data/                     data analysis notebooks 01-06 (+ figures/, tables/ with aggregate results only)
 docs/                     sleep-medicine primer, DOMINO export & file formats, privacy rules
-Mehrshad/                 modelling notebooks 01-07, results/, figures/, models/ (final model bundle)
-scripts/                  build_dataset.py, build_features.py, fetch_papers.py,
+Mehrshad/                 modelling notebooks 01-08, results/, figures/, models/ (final model bundle)
+scripts/                  build_dataset.py, build_features.py, audit_labels.py, fetch_papers.py,
                           train_final_models.py, predict_night.py
 src/sleeplab/             the Python package used everywhere:
     config      paths & constants          domino     native DOMINO reader (.fes/.anl/.erg/.olm)
@@ -50,6 +50,7 @@ src/sleeplab/             the Python package used everywhere:
     evaluate    subject-wise CV, bootstrap CIs, ICC, Bland-Altman   models   model zoo & CV runners
     inference   EDF -> predictions         anonymize  IDs & identifier scan   plotting  figure style
     limb        leg-movement / PLM detector (AASM/WASM rule, threshold grid, per-epoch counts)
+    sequence    whole-night bi-GRU (tested in Mehrshad/08, not used in the final models)
 ```
 
 **Documentation convention:** every README/doc exists twice - Persian as the main file (`README.md`,
@@ -61,6 +62,10 @@ Notebooks, code and figure labels are English.
 * **IDs:** `Sxxx` person · `P01-P25` exported nights (= folder numbers) · `D001-D113` native DOMINO
   nights (chronological). 138 nights, 106 people; 101 diagnostic nights (88 people), 37 CPAP/BiPAP
   titration nights. Only one person (S068) appears in both sources (P02 = their titration night).
+* **Review status (`data/06`):** 12 nights (D063, D085, D087, D088, D090, D092, D094, D105, D107, D109,
+  P13, P20) carry DOMINO's untouched automatic analysis instead of technician scoring. They are
+  excluded from **all** training and evaluation: `dataset.recordings(reviewed_only=True)` → 126 nights,
+  104 people (92 diagnostic nights / 85 people).
 * **Time:** every night's time zero is the 30-s scoring boundary at/before the recording start;
   all times are seconds from there (no calendar dates stored).
 * **Canonical channels** (per night, `.npy`): `exg` 11 ch @128 Hz (6 EEG, 2 EOG, chin, 2 legs) ·
@@ -80,6 +85,7 @@ Notebooks, code and figure labels are English.
 | Decision | Why |
 |---|---|
 | Decode the native DOMINO database | 25 → 138 nights; validated sample-exact against the EDF export and against 96 clinical reports (AHI r 0.998) |
+| Use only nights a technician actually scored (126 of 138) | in 12 nights the "scoring" is DOMINO's automatic analysis (file evidence, `data/06`); removing them raised AHI ICC 0.80 → 0.945 on the same folds |
 | Inputs = raw signals only | DOMINO's analysis sheets are derived from the scoring (leakage) |
 | Heart rate from our own ECG R-peaks; one SpO2 artefact filter for all sources | training and new-EDF inference see identical features (verified, median r = 1.00) |
 | Split / tune / evaluate **by person**, CIs by resampling people | epochs are highly correlated (design effect ≈ 180); 5 test people give a CI 0.27 wide |
@@ -90,6 +96,7 @@ Notebooks, code and figure labels are English.
 | No AHI recalibration | nested isotonic/log-linear recalibration does not improve agreement, it only trades sensitivity for specificity (`Mehrshad/03`) |
 | PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.943 vs 0.945) and works on a new EDF; nights with a leg resting level > 3 µV are flagged, not trusted |
 | Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |
+| No whole-night sequence model (bi-GRU) | tested on the same folds: worse than LightGBM for apnea epochs and staging, no gain when averaged (`Mehrshad/08`) |
 
 ## 6. Environment
 
@@ -103,8 +110,9 @@ Notebooks, code and figure labels are English.
 ```bash
 python scripts/build_dataset.py --workers 6      # ~5 min: 2/dataset + private/id_key.csv
 python scripts/build_features.py --workers 8     # ~30 s: 2/cache/epoch_features.parquet
-# data/01-05 and Mehrshad/01-07 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02,
-# 05 needs 03-04, 06 needs 01; 07 needs only the features)
+python scripts/audit_labels.py                   # review status of every night -> 2/dataset/label_audit.csv
+# data/01-06 and Mehrshad/01-08 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02,
+# 05 needs 03-04, 06 needs 01; 07 needs only the features; 08 needs 01, 03, 04)
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/
 python scripts/fetch_papers.py                   # refresh book/

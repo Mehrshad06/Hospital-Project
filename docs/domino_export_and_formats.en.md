@@ -72,6 +72,12 @@ vendor; the formats below were reverse-engineered and **validated** (section C).
 * Codes (low byte): stages 0 N3 · 1 N2 · 2 N1 · 3 REM · 4 Wake · 5 artefact; flow 1 hypopnea ·
   2 obstructive · 3 central · 4 mixed apnea · 6 body event · 9 RERA; position 0 prone · 1/4 upright ·
   2 left · 3 right · 5 supine; arousal and limb codes are listed in `scripts/build_dataset.py`.
+* **Was the night reviewed at all?** Because the automatic analysis is kept, review can be measured: in
+  a reviewed night the technician deletes/re-scores most automatic respiratory markers (median 88) and
+  corrects about a third of the stages. If `.del`/`.add` change nothing - hypnogram 100 % automatic (no
+  REM), every respiratory event an untouched automatic marker (typically 10.0-s RERAs) - the "final"
+  scoring is just the automatic analysis. 12 of our 138 nights are like that; `scripts/audit_labels.py`
+  flags them and all models ignore them (`data/06`).
 
 ### `.erg` - the clinical report
 `KEY=type;unit;value` with type 0 text, 1 int, 2 float, 3 duration `hh:mm:ss`, 5 date-time. Contains

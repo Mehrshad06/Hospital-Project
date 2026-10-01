@@ -1,3 +1,3 @@
 features,nights,ICC,Spearman ρ,MAE (/h),bias (/h)
-+ EOG/EMG (brain and muscle),138,0.601,0.681,17.183,1.652
-"all signals (+ respiration, SpO2)",138,0.901,0.902,7.89,-0.16
++ EOG/EMG (brain and muscle),126,0.64,0.739,16.651,0.482
+"all signals (+ respiration, SpO2)",126,0.91,0.91,7.517,-0.589

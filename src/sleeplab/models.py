@@ -55,6 +55,30 @@ def poisson_model(seed: int | None = None):
                              subsample=0.8, subsample_freq=1, colsample_bytree=0.7, verbose=-1, n_jobs=8, random_state=seed)
 
 
+def fit_ahi_calibration(est, ref) -> dict:
+    """Log-linear recalibration log(AHI+1) = a + b*log(est+1), fitted on out-of-fold estimates of training
+    nights only (Mehrshad/03: slope > 1 in every fold, i.e. the raw estimate is compressed)."""
+    est, ref = np.asarray(est, float), np.asarray(ref, float)
+    ok = np.isfinite(est) & np.isfinite(ref)
+    b, a = np.polyfit(np.log1p(est[ok]), np.log1p(ref[ok]), 1)
+    return {"a": float(a), "b": float(b)}
+
+
+def apply_ahi_calibration(est, cal: dict | None):
+    if not cal:
+        return est
+    return np.clip(np.expm1(cal["a"] + cal["b"] * np.log1p(np.asarray(est, float))), 0, None)
+
+
+def oof_night_ahi(D: pd.DataFrame, feat: list[str], n_splits: int = 5, seed: int = 0) -> pd.Series:
+    """Out-of-fold per-night AHI (Poisson count model, scored sleep time) for the nights in ``D``."""
+    cnt = np.zeros(len(D))
+    for tr, te in evaluate.subject_folds(D.subject_id.to_numpy(), n_splits, seed):
+        m = poisson_model(); m.fit(D.iloc[tr][feat], D.n_ah_start.iloc[tr]); cnt[te] = m.predict(D.iloc[te][feat])
+    g = D.assign(c=cnt).groupby("rec_id")
+    return g.c.sum() / (g.size() / 120)
+
+
 def apnea_epochs(df: pd.DataFrame, recordings: pd.DataFrame) -> pd.DataFrame:
     """Sleep epochs of diagnostic nights without CPAP - the training/evaluation set for apnea models."""
     diag = recordings.loc[recordings.study_type == "diagnostic", "rec_id"]

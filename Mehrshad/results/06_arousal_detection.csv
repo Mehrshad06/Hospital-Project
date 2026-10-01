@@ -1,7 +1,7 @@
 features,n,AUROC,lo,hi,PR_AUC,kappa
-EEG 30-s band powers (as in notebook 01),34,0.705,0.682,0.729,0.599,0.277
-EEG sub-epoch jump features,15,0.717,0.699,0.734,0.609,0.302
-EEG band powers + jump features,49,0.764,0.744,0.785,0.67,0.369
-+ EOG/EMG (brain and muscle),65,0.776,0.757,0.795,0.682,0.395
-+ heart rate (autonomic),77,0.775,0.757,0.793,0.682,0.395
-"all signals (+ respiration, SpO2)",159,0.823,0.806,0.839,0.733,0.47
+EEG 30-s band powers (as in notebook 01),34,0.704,0.681,0.724,0.594,0.271
+EEG sub-epoch jump features,15,0.719,0.701,0.737,0.616,0.304
+EEG band powers + jump features,49,0.765,0.744,0.784,0.672,0.372
++ EOG/EMG (brain and muscle),65,0.78,0.761,0.797,0.689,0.402
++ heart rate (autonomic),77,0.779,0.76,0.797,0.69,0.399
+"all signals (+ respiration, SpO2)",159,0.827,0.809,0.845,0.74,0.478

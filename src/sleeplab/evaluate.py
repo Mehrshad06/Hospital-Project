@@ -28,6 +28,20 @@ def subject_folds(groups: np.ndarray, n_splits: int | None = 5, seed: int = 0):
     return list(GroupKFold(n_splits=n_splits).split(np.zeros(len(groups)), groups=remapped))
 
 
+def random_subject_folds(groups: np.ndarray, n_splits: int = 5, seed: int = 0):
+    """Subject-grouped folds with a fully random assignment of people to folds (equal numbers of people).
+
+    ``subject_folds`` balances the number of *epochs* per fold, so different seeds give almost the same
+    folds; this function is used for repeated cross-validation (different seeds -> different splits).
+    """
+    rng = np.random.default_rng(seed)
+    uniq = rng.permutation(np.array(sorted(set(groups))))
+    fold_of = {g: i % n_splits for i, g in enumerate(uniq)}
+    f = np.array([fold_of[g] for g in groups])
+    idx = np.arange(len(groups))
+    return [(idx[f != k], idx[f == k]) for k in range(n_splits)]
+
+
 # --------------------------------------------------------------------------------------
 # metrics
 # --------------------------------------------------------------------------------------

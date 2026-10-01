@@ -83,8 +83,21 @@ def _json_default(o):
 # --------------------------------------------------------------------------------------
 # reading
 # --------------------------------------------------------------------------------------
-def recordings(root: Path = DATASET_ROOT) -> pd.DataFrame:
-    return pd.read_csv(Path(root) / "recordings.csv")
+def recordings(root: Path = DATASET_ROOT, reviewed_only: bool = False) -> pd.DataFrame:
+    """One row per night. If ``label_audit.csv`` exists (``scripts/audit_labels.py``), its review status is
+    merged in: ``labels_reviewed`` is False for nights whose scoring is DOMINO's untouched automatic analysis.
+    ``reviewed_only=True`` keeps only nights scored by a technician - use it for every model and evaluation."""
+    rec = pd.read_csv(Path(root) / "recordings.csv")
+    audit = Path(root) / "label_audit.csv"
+    if audit.exists():
+        a = pd.read_csv(audit)[["rec_id", "labels_reviewed", "review_evidence"]]
+        rec = rec.merge(a, on="rec_id", how="left")
+        rec["labels_reviewed"] = rec["labels_reviewed"].fillna(True).astype(bool)
+    else:
+        rec["labels_reviewed"] = True
+    if reviewed_only:
+        rec = rec[rec["labels_reviewed"]].reset_index(drop=True)
+    return rec
 
 
 def load_meta(rec_id: str, root: Path = DATASET_ROOT) -> dict:
@@ -236,3 +249,55 @@ def cached_table(name: str, fn, rec_ids, n_jobs: int = 8) -> pd.DataFrame:
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(path, index=False)
     return df
+
+
+# --------------------------------------------------------------------------------------
+# label review audit
+# --------------------------------------------------------------------------------------
+STAGES5 = ["W", "N1", "N2", "N3", "R"]
+
+
+def review_features(rec_id: str, root: Path = DATASET_ROOT) -> dict:
+    """Evidence on whether a technician reviewed the scoring of one night.
+
+    DOMINO nights keep the automatic analysis next to the final scoring, so review can be measured
+    directly: share of final respiratory events that are untouched automatic markers, number of automatic
+    respiratory markers deleted, and agreement of the final hypnogram with the automatic one.
+    For every night (also exports, which have no automatic copy) the *fingerprint* of an unreviewed
+    DOMINO analysis is measured: no REM at all (the automatic stager never scores REM) and respiratory
+    events that are mostly fixed 10.0-s automatic RERA markers.
+    """
+    ev = load_events(rec_id, root)
+    resp = ev[ev["family"] == "respiratory"] if len(ev) else ev
+    hyp = load_hypnogram(rec_id, root)
+    sleep = hyp[hyp["stage"].isin(SLEEP_STAGES)]
+    out = {"rec_id": rec_id, "n_resp": len(resp),
+           "rem_pct": 100 * (sleep["stage"] == "R").mean() if len(sleep) else np.nan,
+           "rera10_share": float(((resp["type"] == "RERA") & (resp["duration_s"].round(2) == 10.0)).mean()) if len(resp) else np.nan}
+    auto_p = rec_dir(rec_id, root) / "events_auto.parquet"
+    if auto_p.exists() and "stage_auto" in hyp and hyp["stage_auto"].notna().any():
+        auto = load_events(rec_id, root, auto=True)
+        ar = auto[auto["family"] == "respiratory"]
+        out["resp_untouched_share"] = float((resp["origin"] == "auto").mean()) if len(resp) else np.nan
+        out["resp_auto_deleted"] = int(len(ar) - (resp["origin"] == "auto").sum())
+        h = hyp[hyp["stage_auto"].notna() & hyp["stage"].isin(STAGES5)]
+        out["stage_agreement_with_auto"] = float((h["stage"] == h["stage_auto"]).mean())
+    return out
+
+
+def fingerprint_unreviewed(f: pd.DataFrame) -> pd.Series:
+    """Fingerprint of an unreviewed DOMINO analysis (validated on DOMINO nights in data/06)."""
+    return (f["rem_pct"] == 0) & (f["rera10_share"] >= 0.5)
+
+
+def label_audit(rec_ids, root: Path = DATASET_ROOT) -> pd.DataFrame:
+    """``labels_reviewed`` per night: direct file evidence where available, otherwise the fingerprint."""
+    f = pd.DataFrame([review_features(r, root) for r in rec_ids])
+    direct = f["stage_agreement_with_auto"].notna() if "stage_agreement_with_auto" in f else pd.Series(False, index=f.index)
+    unrev_direct = direct & (f.get("stage_agreement_with_auto") >= 0.99) & (f.get("resp_auto_deleted") == 0) & \
+        ((f.get("resp_untouched_share") == 1) | (f["n_resp"] == 0))
+    fp = fingerprint_unreviewed(f)
+    f["labels_reviewed"] = ~np.where(direct, unrev_direct, fp)
+    f["review_evidence"] = np.where(direct, "DOMINO files (automatic vs final scoring)", "fingerprint (no automatic copy)")
+    f["fingerprint_unreviewed"] = fp
+    return f

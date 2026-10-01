@@ -25,6 +25,10 @@ ENV_FS = 16  # envelope rate (Hz)
 # threshold settings scanned in Mehrshad/07: onset level (µV above rest) x relative factor
 GRID = tuple((on, rel) for on in (4, 6, 8, 10, 14, 18, 24, 32) for rel in (0, 2))
 NOISY_REST_UV = 3.0  # leg resting level above which automatic PLM scoring is unreliable (Mehrshad/07)
+DEAD_REST_UV = 0.05  # below this the channel is flat / disconnected
+# Leg-quality gating: when one leg is noisy (> NOISY_REST_UV) or dead and the other is good, detect on the
+# good leg only instead of merging the false detections of the bad one (decided in Mehrshad/07).
+GATE_LEGS = False
 
 
 def leg_envelope(x: np.ndarray, fs: float, win_s: float = 0.25) -> np.ndarray:
@@ -125,6 +129,15 @@ def _usable_legs(leg_l, leg_r, fs: float) -> list[tuple[np.ndarray, np.ndarray]]
     return out
 
 
+def _good(rest: np.ndarray) -> bool:
+    return DEAD_REST_UV < float(np.median(rest)) <= NOISY_REST_UV
+
+
+def leg_rest_levels(leg_l, leg_r, fs: float) -> list[float]:
+    """Median resting level (µV) of each usable leg channel - the per-leg quality indicator."""
+    return [float(np.median(r)) for _, r in _usable_legs(leg_l, leg_r, fs)]
+
+
 def _combine(sides: list[pd.DataFrame]) -> pd.DataFrame:
     if not sides:
         return pd.DataFrame({"onset_s": pd.Series(dtype=float), "duration_s": pd.Series(dtype=float)})
@@ -136,14 +149,19 @@ def night_lms(leg_l: np.ndarray, leg_r: np.ndarray, fs: float, on_uv: float, off
     return _combine([detect_lm(env, rest, on_uv, off_uv, rel) for env, rest in _usable_legs(leg_l, leg_r, fs)])
 
 
-def detect_grid(leg_l: np.ndarray, leg_r: np.ndarray, fs: float, grid=GRID) -> tuple[dict, float]:
+def detect_grid(leg_l: np.ndarray, leg_r: np.ndarray, fs: float, grid=GRID, gate: bool | None = None) -> tuple[dict, float]:
     """Leg movements at every threshold setting of ``grid`` (offset level = onset / 4).
 
     Returns ``({(on_uv, rel): LM table}, leg_rest_uv)``. ``leg_rest_uv`` is the larger median resting level
     of the two legs - the signal-quality indicator of Mehrshad/07 (NaN without a usable leg channel).
+    ``gate`` (default ``GATE_LEGS``): use only the good leg when the other one is noisy or dead.
     """
     legs = _usable_legs(leg_l, leg_r, fs)
     rest = float(max(np.median(r) for _, r in legs)) if legs else np.nan
+    if (GATE_LEGS if gate is None else gate):
+        good = [lg for lg in legs if _good(lg[1])]
+        if good:
+            legs = good
     return {(on, rel): _combine([detect_lm(env, r, on, on / 4, rel) for env, r in legs]) for on, rel in grid}, rest
 
 
@@ -174,6 +192,23 @@ def plm_context(df: pd.DataFrame, group: str | None = None) -> pd.DataFrame:
     return pd.concat([df, pd.DataFrame(ctx, index=df.index)], axis=1)
 
 
+def plm_cache_name() -> str:
+    """Cache name of the per-epoch PLM table for the current leg mode (gated / both legs)."""
+    return "plm_counts_gated" if GATE_LEGS else "plm_counts"
+
+
+def leg_quality(leg_l, leg_r, fs: float, gate: bool | None = None) -> str:
+    """Leg-EMG quality label for reports: 'ok', 'one leg noisy or dead - PLM index from the other leg',
+    or 'noisy - PLM index unreliable, review manually'."""
+    levels = leg_rest_levels(leg_l, leg_r, fs)
+    good = sum(DEAD_REST_UV < r <= NOISY_REST_UV for r in levels)
+    if levels and good == len(levels) == 2:
+        return "ok"
+    if good >= 1 and (GATE_LEGS if gate is None else gate):
+        return "one leg noisy or dead - PLM index from the other leg"
+    return "noisy - PLM index unreliable, review manually"
+
+
 def recording_plm_table(rec_id: str) -> pd.DataFrame:
     """Training table of the PLM count model for one night of the anonymised dataset.
 
@@ -185,8 +220,10 @@ def recording_plm_table(rec_id: str) -> pd.DataFrame:
     meta = dataset.load_meta(rec_id)
     n = len(dataset.epoch_grid(dataset.load_hypnogram(rec_id), meta["duration_s"]))
     exg, fs, names = dataset.load_signals(rec_id, "exg", mmap=False)
-    lms, rest = detect_grid(exg[names.index("LEG_L")].astype(float), exg[names.index("LEG_R")].astype(float), fs)
+    L, R = exg[names.index("LEG_L")].astype(float), exg[names.index("LEG_R")].astype(float)
+    lms, rest = detect_grid(L, R, fs)
     df = epoch_counts(lms, n)
+    df["n_good_legs"] = sum(DEAD_REST_UV < r <= NOISY_REST_UV for r in leg_rest_levels(L, R, fs))
     ev = dataset.load_events(rec_id)
     ref = ev[ev.family == "limb"]
     e = (ref.loc[ref.type == "P-Marker", "onset_s"].to_numpy(dtype=float) // EPOCH_S).astype(int)

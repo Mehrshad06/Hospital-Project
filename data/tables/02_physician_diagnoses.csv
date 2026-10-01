@@ -1,11 +1,11 @@
 diagnosis_codes,people,percent
-OSA_severe,32,39.0
-none_reported,16,19.5
+OSA_severe,33,40.2
 PLMD,16,19.5
+hypoxemia,14,17.1
 OSA_moderate,13,15.9
-hypoxemia,12,14.6
+PAP_titration,12,14.6
+none_reported,12,14.6
 OSA_mild,12,14.6
-PAP_titration,9,11.0
 insomnia,6,7.3
 PLMD_suspected,2,2.4
 hypersomnia,2,2.4

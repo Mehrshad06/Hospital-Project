@@ -1,0 +1,4 @@
+setting,nights,epoch AUROC,AUROC 95% CI,AHI ICC,AHI MAE (/h),severity correct,severity κw
+"(a) train all, evaluate all",101,0.891,0.862-0.921,0.803,11.246,0.782,0.68
+"(b) train all, evaluate reviewed",92,0.918,0.903-0.935,0.924,7.91,0.859,0.846
+"(c) train reviewed, evaluate reviewed",92,0.921,0.905-0.937,0.945,6.918,0.902,0.89

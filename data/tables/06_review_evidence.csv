@@ -1,0 +1,3 @@
+group,nights,deleted_markers_median,deleted_markers_min,untouched_share_median,stage_agreement_median,stage_agreement_max,REM_pct_median
+not reviewed,10,0.0,0.0,1.0,1.0,1.0,0.0
+reviewed,103,88.0,0.0,0.095,0.631,0.925,7.224

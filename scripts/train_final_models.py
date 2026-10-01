@@ -54,14 +54,17 @@ def main() -> None:
     import lightgbm as lgb
 
     t = time.time()
-    rec = dataset.recordings()
+    rec = dataset.recordings(reviewed_only=True)  # nights scored by a technician only (data/06)
     F = pd.read_parquet(config.CACHE_ROOT / "epoch_features.parquet")
-    F = F[~F.subject_id.isin(args.exclude_subject)]
+    F = F[F.rec_id.isin(rec.rec_id) & ~F.subject_id.isin(args.exclude_subject)]
 
     D = models.apnea_epochs(F, rec)
     feat = models.feature_columns(D)
     clf = models.make_model("lightgbm").fit(D[feat], D.y_ah)
     cnt = models.poisson_model().fit(D[feat], D.n_ah_start)
+    oof = models.oof_night_ahi(D, feat)                       # calibration learned on out-of-fold estimates only
+    cal = models.fit_ahi_calibration(oof.to_numpy(), rec.set_index("rec_id").calc_AHI.reindex(oof.index).to_numpy())
+    print(f"AHI calibration: log(AHI+1) = {cal['a']:.3f} + {cal['b']:.3f} * log(estimate+1)")
     print(f"apnea models: {len(D):,} epochs, {D.subject_id.nunique()} people ({time.time() - t:.0f}s)")
 
     yp = yasa_all(rec.rec_id.tolist())
@@ -82,24 +85,26 @@ def main() -> None:
     print(f"arousal model: {len(A):,} epochs, {A.subject_id.nunique()} people ({time.time() - t:.0f}s)")
 
     # PLM index (nights in which the technicians scored leg movements; sleep epochs)
-    PT = limb.plm_context(dataset.cached_table("plm_counts", limb.recording_plm_table, rec.rec_id), "rec_id")
+    PT = limb.plm_context(dataset.cached_table(limb.plm_cache_name(), limb.recording_plm_table, rec.rec_id), "rec_id")
     L = F[F.is_sleep].merge(PT[PT.lm_scored], on=["rec_id", "epoch"], how="inner")
     pcols = models.plm_columns(L)
     plm_cnt = models.poisson_model().fit(L[pcols], L.n_plm_ref)
     print(f"PLM model: {len(L):,} epochs, {L.subject_id.nunique()} people ({time.time() - t:.0f}s)")
 
-    bundle = {"apnea_clf": clf, "apnea_count": cnt, "apnea_features": feat, "stager": stager, "stager_features": scols,
+    bundle = {"apnea_clf": clf, "apnea_count": cnt, "apnea_features": feat, "ahi_calibration": cal,
+              "stager": stager, "stager_features": scols,
               "arousal_count": ar_cnt, "arousal_features": acols, "plm_count": plm_cnt, "plm_features": pcols,
               "meta": {"version": __version__, "trained": pd.Timestamp.now().isoformat(timespec="seconds"),
                        "apnea_training": {"epochs": int(len(D)), "nights": int(D.rec_id.nunique()), "people": int(D.subject_id.nunique())},
                        "staging_training": {"epochs": int(len(S)), "nights": int(S.rec_id.nunique()), "people": int(S.subject_id.nunique())},
                        "arousal_training": {"epochs": int(len(A)), "nights": int(A.rec_id.nunique()), "people": int(A.subject_id.nunique())},
                        "plm_training": {"epochs": int(len(L)), "nights": int(L.rec_id.nunique()), "people": int(L.subject_id.nunique())},
-                       "leg_noisy_rest_uv": limb.NOISY_REST_UV,
+                       "leg_noisy_rest_uv": limb.NOISY_REST_UV, "leg_gating": limb.GATE_LEGS,
                        "label": "y_ah = >= 5 s of apnea/hypopnea (AASM, technician scoring) in a 30-s sleep epoch",
                        "arousal_label": "EEG-scored arousals (AASM, technician) starting in a 30-s sleep epoch",
                        "plm_label": "technician-scored PLMs (movements of a periodic series) starting in a 30-s sleep epoch",
-                       "excluded_subjects": list(args.exclude_subject)}}
+                       "excluded_subjects": list(args.exclude_subject),
+                       "training_nights": "technician-reviewed nights only (scripts/audit_labels.py)"}}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, out / "sleeplab_models.joblib", compress=3)

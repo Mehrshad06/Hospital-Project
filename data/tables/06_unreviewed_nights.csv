@@ -1,0 +1,13 @@
+rec_id,cohort,study_type,calc_TST_min,calc_AHI,calc_RDI,calc_ODI,calc_n_RERA,rem_pct,report_AHI,diagnosis_codes
+D063,domino,diagnostic,338.5,9.9,23.9,56.4,79,0.0,10.0,OSA_severe
+D085,domino,diagnostic,128.5,1.9,52.8,86.8,109,0.0,1.9,none_reported
+D087,domino,diagnostic,121.0,0.0,71.4,89.3,144,0.0,0.0,none_reported
+D088,domino,diagnostic,2.0,0.0,0.0,30.0,0,0.0,0.0,none_reported
+D090,domino,diagnostic,228.5,0.8,5.2,21.8,17,0.0,0.8,none_reported
+D092,domino,titration,17.0,91.8,95.3,109.4,1,0.0,102.4,none_reported
+D094,domino,titration,205.0,24.9,25.5,49.2,2,0.0,24.0,none_reported
+D105,domino,diagnostic,18.5,0.0,3.2,9.7,1,0.0,,none_reported
+D107,domino,diagnostic,231.0,0.3,4.9,9.9,18,0.0,,none_reported
+D109,domino,titration,128.5,1.4,1.9,2.8,1,0.0,1.4,none_reported
+P20,export,diagnostic,256.0,1.4,30.7,93.0,125,0.0,,
+P13,export,diagnostic,296.5,0.0,10.7,22.3,53,0.0,,
