@@ -1,0 +1,13 @@
+estimator,nights,n,ICC,Spearman ρ,MAE (/h),PLMI>15 sensitivity,PLMI>15 specificity,PLMI>15 κ
+"rule, scored resp. events",all nights,132,0.673,0.797,12.38,1.0,0.842,0.749
+"rule, scored resp. events",clean legs (rest ≤ 3 µV),118,0.88,0.861,7.583,1.0,0.895,0.823
+"rule, scored resp. events",noisy legs (rest > 3 µV),14,-0.07,-0.046,52.81,1.0,0.333,0.263
+"rule, fully automatic",all nights,132,0.653,0.799,14.235,1.0,0.842,0.749
+"rule, fully automatic",clean legs (rest ≤ 3 µV),118,0.837,0.865,9.487,1.0,0.895,0.823
+"rule, fully automatic",noisy legs (rest > 3 µV),14,-0.07,-0.046,54.255,1.0,0.333,0.263
+"count model, scored resp. events",all nights,132,0.945,0.85,5.293,0.811,0.884,0.673
+"count model, scored resp. events",clean legs (rest ≤ 3 µV),118,0.963,0.882,4.518,0.875,0.919,0.771
+"count model, scored resp. events",noisy legs (rest > 3 µV),14,0.123,0.289,11.83,0.4,0.556,-0.043
+"count model, fully automatic",all nights,132,0.943,0.851,5.485,0.811,0.884,0.673
+"count model, fully automatic",clean legs (rest ≤ 3 µV),118,0.961,0.88,4.737,0.875,0.919,0.771
+"count model, fully automatic",noisy legs (rest > 3 µV),14,0.153,0.316,11.787,0.4,0.556,-0.043

@@ -311,3 +311,82 @@ def normalize_per_recording(df: pd.DataFrame, cols: list[str], group: str = "rec
     iqr = g.transform(lambda s: s.quantile(0.75) - s.quantile(0.25))
     out[cols] = (df[cols] - med) / iqr.where(iqr > 1e-9, 1.0)
     return out
+
+
+# --------------------------------------------------------------------------------------
+# arousal-specific (sub-epoch) features - used by Mehrshad/06; not part of the standard table
+# --------------------------------------------------------------------------------------
+def _rolling_baseline(x: np.ndarray, win: int) -> np.ndarray:
+    """Median of the preceding ``win`` samples (1 Hz series), excluding the current second."""
+    from scipy.ndimage import median_filter as _mf
+    k = win | 1
+    med = _mf(x, size=k, mode="nearest", origin=k // 2)  # window ends at the current sample
+    return np.r_[med[:1], med[:-1]]
+
+
+def arousal_features(exg: np.ndarray, names: list[str], fs: float, slow: np.ndarray, n_ep: int) -> pd.DataFrame:
+    """Per-epoch summaries of *abrupt* changes (AASM arousal: shift to alpha/theta/>16 Hz for >= 3 s
+    after >= 10 s of stable sleep; in REM also a chin-EMG increase).
+
+    A 1-Hz spectrogram (2-s windows) of the central EEG gives the fast-power fraction (alpha + beta) and
+    the log total power; each is compared with the median of the preceding 30 s and smoothed over 3 s.
+    Chin EMG (1-s RMS) and heart rate are compared with their preceding 60 s.
+    """
+    from scipy.signal import stft
+    n_s = n_ep * EPOCH_S
+    out: dict[str, np.ndarray] = {}
+    ch = "C4-M1" if np.isfinite(exg[names.index("C4-M1")]).any() else "C3-M2"
+    x = np.nan_to_num(exg[names.index(ch)].astype(np.float64))
+    f, t, Z = stft(x, fs=fs, nperseg=int(2 * fs), noverlap=int(fs), boundary=None, padded=False)
+    P = np.abs(Z) ** 2
+    tot = P[(f >= 0.5) & (f < 30)].sum(0) + 1e-12
+    fast = P[(f >= 8) & (f < 30)].sum(0) / tot
+    theta = P[(f >= 4) & (f < 8)].sum(0) / tot
+    sec = np.arange(n_s)
+    series = {"fast": np.interp(sec, t, fast), "theta": np.interp(sec, t, theta), "logpow": np.interp(sec, t, np.log(tot))}
+    emg = exg[names.index("CHIN")].astype(np.float64)
+    if np.isfinite(emg).any():
+        e = np.nan_to_num(emg)[: int(n_s * fs)]
+        e = np.pad(e, (0, max(0, int(n_s * fs) - len(e))))
+        series["emg"] = np.log(np.sqrt((e.reshape(n_s, int(fs)) ** 2).mean(1)) + 1e-6)
+    hr = np.asarray(slow[1][:n_s], dtype=np.float64)
+    if np.isfinite(hr).any():
+        series["hr"] = _nanfill(np.pad(hr, (0, max(0, n_s - len(hr))), constant_values=np.nan))
+    for key, s in series.items():
+        base = _rolling_baseline(s, 60 if key in ("emg", "hr") else 30)
+        jump = uniform_filter1d(s - base, 3, mode="nearest")  # sustained >= ~3 s
+        J = jump.reshape(n_ep, EPOCH_S)
+        out[f"ar_{key}_jump_max"] = J.max(1)
+        out[f"ar_{key}_jump_p90"] = np.percentile(J, 90, axis=1)
+        thr = np.nanpercentile(jump, 90)  # night-specific "large jump" level
+        out[f"ar_{key}_jump_secs"] = (J > thr).sum(1).astype(np.float32)
+    df = pd.DataFrame(out)
+    return add_context(df, [c for c in df.columns if c.endswith("_jump_max")], lags=(-1, 1))
+
+
+def recording_arousal_table(rec_id: str) -> pd.DataFrame:
+    """Arousal features of one night of the anonymised dataset plus the EEG-arousal labels.
+
+    ``ov_arousal_eeg`` = seconds of the epoch covered by an EEG-scored arousal, ``n_arousal_eeg_start`` =
+    EEG arousals starting in the epoch (the target of the arousal count model, Mehrshad/06).
+    Autonomic and EMG-only arousals are separate DOMINO annotations and are not used.
+    """
+    meta = dataset.load_meta(rec_id)
+    n = len(dataset.epoch_grid(dataset.load_hypnogram(rec_id), meta["duration_s"]))
+    exg, fs, names = dataset.load_signals(rec_id, "exg", mmap=False)
+    slow, _, _ = dataset.load_signals(rec_id, "slow", mmap=False)
+    af = arousal_features(exg, names, fs, slow, n)
+    ev = dataset.load_events(rec_id)
+    ar = ev[(ev.family == "arousal") & ev.type.str.contains(r"\(EEG\)")]
+    ov, cnt = np.zeros(n), np.zeros(n)
+    for s, d in zip(ar.onset_s.to_numpy(), ar.duration_s.to_numpy()):
+        e = s + max(d, 0.5)
+        for i in range(int(max(s // EPOCH_S, 0)), int(min(e // EPOCH_S, n - 1)) + 1):
+            ov[i] += max(0.0, min(e, (i + 1) * EPOCH_S) - max(s, i * EPOCH_S))
+        if 0 <= int(s // EPOCH_S) < n:
+            cnt[int(s // EPOCH_S)] += 1
+    af.insert(0, "rec_id", rec_id)
+    af.insert(1, "epoch", np.arange(n))
+    af["ov_arousal_eeg"] = ov
+    af["n_arousal_eeg_start"] = cnt
+    return af

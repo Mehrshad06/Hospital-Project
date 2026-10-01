@@ -6,8 +6,8 @@ the training nights in ``Mehrshad/05_final_model_and_inference.ipynb``.
 
     from sleeplab.inference import NightPredictor
     res = NightPredictor.load("Mehrshad/models").predict("night.edf")
-    res.summary      # AHI, severity, sleep time, ...
-    res.epochs       # per-epoch stage and event probabilities
+    res.summary      # AHI, severity, sleep time, arousal index, PLM index, ...
+    res.epochs       # per-epoch stage and event probabilities, expected event counts
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from . import dataset, features
+from . import dataset, features, limb
 from .channels import EDF_ALIASES, EDF_DIFF, TARGET_FS, envelope, heart_rate_from_ecg, resample
 from .config import EPOCH_S, RESP_FS, SLEEP_STAGES
 from .export import ExportedNight
@@ -160,19 +160,39 @@ class NightPredictor:
         ep["expected_events"] = self.b["apnea_count"].predict(Xa)
         sleep = ep.stage.isin(SLEEP_STAGES)
         tst_h = sleep.sum() * EPOCH_S / 3600
-        ahi = ep.loc[sleep, "expected_events"].sum() / tst_h if tst_h > 0 else np.nan
+        per_h = lambda col: float(ep.loc[sleep, col].sum() / tst_h) if tst_h > 0 else np.nan
+        ahi = per_h("expected_events")
         spo2 = sig["arrays"]["slow"][0][0]
         summary = {
             "recording_hours": round(sig["duration_s"] / 3600, 2), "montage": sig["montage"],
             "total_sleep_time_min": round(tst_h * 60, 1),
             "sleep_efficiency_pct": round(100 * sleep.mean(), 1),
             **{f"{s}_pct_of_sleep": round(100 * (ep.stage == s).sum() / max(sleep.sum(), 1), 1) for s in SLEEP_STAGES},
-            "estimated_AHI": round(float(ahi), 1), "estimated_severity": dataset.severity(ahi),
+            "estimated_AHI": round(ahi, 1), "estimated_severity": dataset.severity(ahi),
             "epochs_with_event_pct": round(100 * float((ep.loc[sleep, "p_event"] >= 0.5).mean()), 1),
             "mean_SpO2": round(float(np.nanmean(spo2)), 1), "min_SpO2": round(float(np.nanmin(spo2)), 1) if np.isfinite(spo2).any() else None,
+        }
+        n_ep = len(feat)
+        if "arousal_count" in self.b:  # bundles trained before notebook 06 have no arousal model
+            af = features.arousal_features(exg, en, efs, sig["arrays"]["slow"][0], n_ep)
+            Xr = pd.concat([feat, af], axis=1).reindex(columns=self.b["arousal_features"])
+            ep["expected_arousals"] = self.b["arousal_count"].predict(Xr)
+            summary["estimated_arousal_index"] = round(per_h("expected_arousals"), 1)
+        if "plm_count" in self.b:
+            lms, rest = limb.detect_grid(exg[en.index("LEG_L")], exg[en.index("LEG_R")], efs)
+            pc = limb.plm_context(limb.epoch_counts(lms, n_ep))
+            Xp = pd.concat([feat, pc], axis=1).assign(leg_rest_uv=rest).reindex(columns=self.b["plm_features"])
+            ep["expected_plm"] = self.b["plm_count"].predict(Xp)
+            plmi = per_h("expected_plm")
+            noisy = not np.isfinite(rest) or rest > self.b["meta"].get("leg_noisy_rest_uv", limb.NOISY_REST_UV)
+            summary.update({
+                "estimated_PLM_index": round(plmi, 1), "PLM_index_above_15": bool(plmi > 15),
+                "leg_EMG_rest_uV": round(rest, 2) if np.isfinite(rest) else None,
+                "leg_EMG_quality": "noisy - PLM index unreliable, review manually" if noisy else "ok"})
+        summary.update({
             "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
             "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
-        }
+        })
         return NightResult(ep, summary)
 
 
@@ -181,17 +201,32 @@ def plot_report(res: NightResult, path: Path) -> Path:
     from . import plotting
     plotting.setup()
     ep = res.epochs
+    extra = [c for c in ("expected_arousals", "expected_plm") if c in ep]
     ypos = {"W": 4, "R": 3, "N1": 2, "N2": 1, "N3": 0}
-    fig, axes = plt.subplots(3, 1, figsize=(12, 6.5), sharex=True, gridspec_kw={"height_ratios": [1.2, 1, 1]})
+    n_ax = 4 if extra else 3
+    fig, axes = plt.subplots(n_ax, 1, figsize=(12, 2.2 * n_ax), sharex=True, gridspec_kw={"height_ratios": [1.2] + [1] * (n_ax - 1)})
     axes[0].step(ep.time_h, ep.stage.map(ypos), where="post", color=plotting.SERIES[0], lw=1.2)
     axes[0].set_yticks(list(ypos.values()), list(ypos.keys())); axes[0].set_title("Automatic hypnogram")
     axes[1].fill_between(ep.time_h, ep.p_event, step="post", color=plotting.SERIES[1], alpha=0.7, lw=0)
     axes[1].set_ylim(0, 1); axes[1].set_ylabel("P(event)"); axes[1].set_title("Apnea/hypopnea probability per 30-s epoch")
-    axes[2].plot(ep.time_h, ep.expected_events.rolling(120, min_periods=10, center=True).sum(), color=plotting.SERIES[0])
-    axes[2].set_ylabel("events / h"); axes[2].set_xlabel("hours since start"); axes[2].set_title("Local event rate (1-h window)")
+    rate = lambda c: ep[c].rolling(120, min_periods=10, center=True).sum()
+    axes[2].plot(ep.time_h, rate("expected_events"), color=plotting.SERIES[0])
+    axes[2].set_ylabel("events / h"); axes[2].set_title("Local apnea/hypopnea rate (1-h window)")
+    if extra:
+        for i, (c, lab) in enumerate([("expected_arousals", "EEG arousals"), ("expected_plm", "periodic leg movements")]):
+            if c in ep:
+                axes[3].plot(ep.time_h, rate(c), color=plotting.SERIES[i], label=lab)
+        axes[3].set_ylabel("events / h"); axes[3].set_title("Local arousal and PLM rate (1-h window)")
+        axes[3].legend(loc="upper right", fontsize=8)
+    axes[-1].set_xlabel("hours since start")
     s = res.summary
-    fig.suptitle(f"Estimated AHI {s['estimated_AHI']}/h ({s['estimated_severity']}) · TST {s['total_sleep_time_min']} min · "
-                 f"SE {s['sleep_efficiency_pct']} %", x=0.01, ha="left", fontsize=12, fontweight="bold")
+    title = (f"Estimated AHI {s['estimated_AHI']}/h ({s['estimated_severity']}) · TST {s['total_sleep_time_min']} min · "
+             f"SE {s['sleep_efficiency_pct']} %")
+    if "estimated_arousal_index" in s:
+        title += f"\nArousal index {s['estimated_arousal_index']}/h"
+    if "estimated_PLM_index" in s:
+        title += f" · PLM index {s['estimated_PLM_index']}/h" + ("" if s["leg_EMG_quality"] == "ok" else " (leg EMG noisy - review)")
+    fig.suptitle(title, x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.savefig(path, bbox_inches="tight", dpi=130)
     plt.close(fig)
     return Path(path)

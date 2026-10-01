@@ -1,0 +1,7 @@
+index,nights,sleep time from,n,ICC,Spearman ρ,MAE (/h),bias (/h),PLMI>15 sensitivity,PLMI>15 specificity,PLMI>15 κ
+EEG arousal index,all nights,scored sleep time,138,0.902,0.9,7.962,-0.209,,,
+EEG arousal index,all nights,fully automatic,137,0.886,0.882,8.303,-0.205,,,
+PLM index,all nights,scored sleep time,132,0.941,0.86,5.369,-0.651,0.838,0.905,0.725
+PLM index,all nights,fully automatic,131,0.937,0.853,5.702,-0.862,0.784,0.904,0.682
+PLM index,clean legs (not flagged),scored sleep time,118,0.958,0.886,4.724,-0.627,0.875,0.919,0.771
+PLM index,clean legs (not flagged),fully automatic,117,0.953,0.882,5.103,-0.842,0.812,0.918,0.723

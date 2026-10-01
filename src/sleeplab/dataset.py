@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import (DATASET_ROOT, ECG_FS, EEG_CHANNELS, EOG_CHANNELS, EPOCH_S, EXG_FS, RESP_FS,
+from .config import (CACHE_ROOT, DATASET_ROOT, ECG_FS, EEG_CHANNELS, EOG_CHANNELS, EPOCH_S, EXG_FS, RESP_FS,
                      SLEEP_STAGES, SLOW_FS)
 
 GROUPS = {
@@ -213,3 +213,26 @@ def severity(ahi: float) -> str:
     if not np.isfinite(ahi):
         return "unknown"
     return "normal" if ahi < 5 else "mild" if ahi < 15 else "moderate" if ahi < 30 else "severe"
+
+
+def cached_table(name: str, fn, rec_ids, n_jobs: int = 8) -> pd.DataFrame:
+    """``concat(fn(rec_id) for rec_id in rec_ids)``, cached as ``CACHE_ROOT/<name>.parquet``.
+
+    The cache is reused when it covers all requested recordings and recomputed otherwise.
+    """
+    path = Path(CACHE_ROOT) / f"{name}.parquet"
+    rec_ids = list(rec_ids)
+    if path.exists():
+        df = pd.read_parquet(path)
+        if set(rec_ids) <= set(df.rec_id):
+            return df[df.rec_id.isin(rec_ids)].reset_index(drop=True)
+    from joblib import Parallel, delayed
+
+    def one(rid):
+        import warnings
+        warnings.filterwarnings("ignore")
+        return fn(rid)
+    df = pd.concat(Parallel(n_jobs=n_jobs)(delayed(one)(r) for r in rec_ids), ignore_index=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(path, index=False)
+    return df

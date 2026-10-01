@@ -1,9 +1,10 @@
-"""Predict sleep stages, apnea/hypopnea epochs, AHI and OSA severity for one night from its EDF file.
+"""Predict sleep stages, apnea/hypopnea epochs, AHI and OSA severity, arousal index and PLM index for one
+night from its EDF file.
 
     python scripts/predict_night.py path/to/night.edf --out results/my_night
 
-Writes ``summary.json`` (AHI, severity, sleep time ...), ``epochs.csv`` (per-epoch probabilities) and
-``report.png``.  Nothing identifying is written: the EDF header (which contains the patient's name) is
+Writes ``summary.json`` (AHI, severity, sleep time, arousal index, PLM index + leg-signal quality ...),
+``epochs.csv`` (per-epoch probabilities and expected event counts) and ``report.png``.  Nothing identifying is written: the EDF header (which contains the patient's name) is
 never copied to the output.
 
 Research prototype - not a medical device.

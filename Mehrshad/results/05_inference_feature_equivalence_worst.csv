@@ -1,9 +1,9 @@
-feature,median,min
-spo2_valid_frac,0.946,0.671
-spo2_slope,0.95,0.682
-spo2_drop_max_lead1,0.983,0.798
-spo2_drop_max_lead2,0.983,0.797
-spo2_drop_max,0.983,0.799
-spo2_drop_max_lag1,0.983,0.799
-spo2_drop_max_lag2,0.983,0.798
-spo2_drop_mean,0.986,0.82
+family,feature,median,min
+apnea / staging features,spo2_valid_frac,0.946,0.671
+apnea / staging features,spo2_slope,0.95,0.682
+apnea / staging features,spo2_drop_max_lead1,0.983,0.798
+apnea / staging features,spo2_drop_max_lead2,0.983,0.797
+apnea / staging features,spo2_drop_max,0.983,0.799
+apnea / staging features,spo2_drop_max_lag1,0.983,0.799
+apnea / staging features,spo2_drop_max_lag2,0.983,0.798
+apnea / staging features,spo2_drop_mean,0.986,0.82

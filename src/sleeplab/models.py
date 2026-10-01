@@ -33,6 +33,28 @@ def feature_columns(df: pd.DataFrame, groups: list[str] | None = None) -> list[s
     return [c for c in cols if c.startswith(prefixes)]
 
 
+def arousal_columns(df: pd.DataFrame) -> list[str]:
+    """Features of the arousal model ("all signals" set of Mehrshad/06): 30-s EEG/EOG/EMG features, the
+    sub-epoch jump features ``ar_*`` (EEG, chin EMG, heart rate), heart rate and the respiratory signals."""
+    own = [c for c in df.columns if c.startswith(("eeg_", "ar_fast_", "ar_theta_", "ar_logpow_", "ar_emg_", "eog_", "emg_",
+                                                  "hr_", "ar_hr_"))]
+    return own + feature_columns(df, ["airflow", "effort", "snore", "spo2", "position"])
+
+
+def plm_columns(df: pd.DataFrame) -> list[str]:
+    """Features of the PLM count model (Mehrshad/07): detector counts at every threshold (+-2 epoch context),
+    leg-signal quality and airflow/SpO2 context (to recognise movements caused by breathing events)."""
+    det = [c for c in df.columns if c.startswith(("lm_", "plm_"))]
+    return det + ["leg_rest_uv", "emg_leg_l_log_rms", "emg_leg_r_log_rms"] + feature_columns(df, ["airflow", "spo2"])
+
+
+def poisson_model(seed: int | None = None):
+    """LightGBM Poisson count model used for AHI, arousal index and PLM index (settings validated in 03/06/07)."""
+    import lightgbm as lgb
+    return lgb.LGBMRegressor(objective="poisson", n_estimators=400, learning_rate=0.04, num_leaves=31, min_child_samples=40,
+                             subsample=0.8, subsample_freq=1, colsample_bytree=0.7, verbose=-1, n_jobs=8, random_state=seed)
+
+
 def apnea_epochs(df: pd.DataFrame, recordings: pd.DataFrame) -> pd.DataFrame:
     """Sleep epochs of diagnostic nights without CPAP - the training/evaluation set for apnea models."""
     diag = recordings.loc[recordings.study_type == "diagnostic", "rec_id"]

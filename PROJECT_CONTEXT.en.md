@@ -9,8 +9,9 @@ Last updated: 2026-10-01.
 ## 1. Goal
 
 Automatic analysis of hospital polysomnography (PSG) recordings: detect sleep-apnea events,
-estimate the apnea-hypopnea index (AHI) and OSA severity, and stage sleep from EEG - validated so
-that the numbers can be trusted for a small, single-centre cohort. Team proposal: `Proposal.pdf`
+estimate the apnea-hypopnea index (AHI) and OSA severity, stage sleep from EEG, and estimate the
+EEG-arousal index and the periodic-limb-movement (PLM) index - validated so that the numbers can be
+trusted for a small, single-centre cohort. Team proposal: `Proposal.pdf`
 (outside git, in `2/main/1/test/porpozal`).
 
 ## 2. Where everything is
@@ -23,7 +24,7 @@ that the numbers can be trusted for a small, single-centre cohort. Team proposal
 | `C:\Me\Hosbital_Rasol\2\main\00\` | previous modelling version (v1 notebooks 01-08) - superseded, kept locally | no |
 | `C:\Me\Hosbital_Rasol\2\app\` | photos of the DOMINO software at the hospital (contain names - only redacted crops are in `docs/images`) | no |
 | `C:\Me\Hosbital_Rasol\2\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py` | no |
-| `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), out-of-fold predictions, YASA probabilities, CNN window tensor | no |
+| `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), `arousal_features.parquet`, `plm_counts.parquet`, out-of-fold predictions, YASA probabilities, CNN window tensor (all rebuilt automatically when missing) | no |
 | `C:\Me\Hosbital_Rasol\2\private\id_key.csv` | the only name ↔ ID link | **never** |
 
 Paths are set in `src/sleeplab/config.py` and can be overridden with environment variables
@@ -39,7 +40,7 @@ requirements.txt          pinned environment
 book/                     literature: 62 references, 37 open-access PDFs, catalog.csv, reading path
 data/                     data analysis notebooks 01-05 (+ figures/, tables/ with aggregate results only)
 docs/                     sleep-medicine primer, DOMINO export & file formats, privacy rules
-Mehrshad/                 modelling notebooks 01-05, results/, figures/, models/ (final model bundle)
+Mehrshad/                 modelling notebooks 01-07, results/, figures/, models/ (final model bundle)
 scripts/                  build_dataset.py, build_features.py, fetch_papers.py,
                           train_final_models.py, predict_night.py
 src/sleeplab/             the Python package used everywhere:
@@ -48,6 +49,7 @@ src/sleeplab/             the Python package used everywhere:
     dataset     dataset layout & AASM indices   features   30-s epoch features & labels
     evaluate    subject-wise CV, bootstrap CIs, ICC, Bland-Altman   models   model zoo & CV runners
     inference   EDF -> predictions         anonymize  IDs & identifier scan   plotting  figure style
+    limb        leg-movement / PLM detector (AASM/WASM rule, threshold grid, per-epoch counts)
 ```
 
 **Documentation convention:** every README/doc exists twice - Persian as the main file (`README.md`,
@@ -68,6 +70,10 @@ Notebooks, code and figure labels are English.
   DOMINO's *automatic* scoring is also kept (`events_auto.parquet`, `stage_auto`) as a benchmark.
 * **Epoch label** `y_ah` = ≥ 5 s of apnea/hypopnea in a 30-s *sleep* epoch; `n_ah_start` = number of
   events starting in the epoch (AASM counting → AHI).
+* **Secondary labels:** `n_arousal_eeg_start` = EEG-scored arousals starting in the epoch (arousal
+  index; autonomic/EMG-only arousals are separate DOMINO annotations and not used); `n_plm_ref` =
+  technician PLMs (P-Marker = leg movement inside a periodic series) starting in the epoch (PLM index).
+  6 nights have no scored leg movements at all and are left out of PLM work.
 
 ## 5. Key decisions (and why)
 
@@ -80,6 +86,10 @@ Notebooks, code and figure labels are English.
 | Features relative to each night's breathing baseline, **no per-night z-scoring** | z-scoring lowered AUROC (0.892 → 0.859) because event prevalence ranges 0-98 % between nights |
 | Titration periods excluded from apnea training, kept for staging | CPAP suppresses events and changes the airflow signal |
 | LightGBM as the main model (apnea, event counts, staging) | best and fastest; a raw-signal CNN (AUROC 0.83) and a CNN+LightGBM ensemble (0.88) were tested and are worse than LightGBM alone (0.89) |
+| Indices (AHI, arousal, PLM) from Poisson count models summed over sleep epochs | counts events the AASM way; beats summing probabilities for AHI (ICC 0.80 vs 0.74) |
+| No AHI recalibration | nested isotonic/log-linear recalibration does not improve agreement, it only trades sensitivity for specificity (`Mehrshad/03`) |
+| PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.943 vs 0.945) and works on a new EDF; nights with a leg resting level > 3 µV are flagged, not trusted |
+| Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |
 
 ## 6. Environment
 
@@ -93,7 +103,8 @@ Notebooks, code and figure labels are English.
 ```bash
 python scripts/build_dataset.py --workers 6      # ~5 min: 2/dataset + private/id_key.csv
 python scripts/build_features.py --workers 8     # ~30 s: 2/cache/epoch_features.parquet
-# data/01-05 and Mehrshad/01-05 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02)
+# data/01-05 and Mehrshad/01-07 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02,
+# 05 needs 03-04, 06 needs 01; 07 needs only the features)
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/
 python scripts/fetch_papers.py                   # refresh book/
@@ -104,12 +115,16 @@ python scripts/fetch_papers.py                   # refresh book/
 Current results (5-fold CV by person, 95 % CIs over people): apnea epochs AUROC 0.891 (0.856-0.920);
 AHI per night ICC 0.80, severity class 78-81 % correct; sleep staging κ 0.73; fully automatic AHI
 (no technician) ICC 0.80. EEG alone detects apnea only weakly (AUROC 0.58) and adds nothing on top of
-respiratory signals; a raw-signal CNN (0.83) does not beat LightGBM. Details: `Mehrshad/README.en.md`.
+respiratory signals; a raw-signal CNN (0.83) does not beat LightGBM. EEG arousals: AUROC 0.82 (EEG
+alone 0.71), fully automatic arousal index ICC 0.89. PLM from the leg EMG: fully automatic PLM index
+ICC 0.94, PLMI > 15/h κ 0.68 (unstable ±0.05 with 37 positive nights). `predict_night.py` reports all
+of these plus a leg-signal quality flag. Details: `Mehrshad/README.en.md`.
 
 Open items, in order of value:
 
 1. **More nights** exported from DOMINO (normal/mild OSA and non-OSA disorders are rare) - `docs/domino_export_and_formats.en.md`.
 2. External validation / pre-training on public PSG (NSRR SHHS/MESA, PhysioNet) - `book/06_tools_and_datasets`.
 3. Event-level (second-resolution) detection instead of 30-s epochs; RERA and central-apnea specific models.
-4. Other disorders (PLMD from leg EMG, REM behaviour disorder, narcolepsy) once enough cases exist.
-5. A second scorer for a subset of nights to measure inter-rater agreement in this lab.
+4. Leg EMG: remove ECG artefacts / detect bad electrode contact to recover the 14 noisy-leg nights (PLMD is done otherwise).
+5. Other disorders (REM sleep behaviour disorder, narcolepsy) once enough cases exist.
+6. A second scorer for a subset of nights to measure inter-rater agreement in this lab.

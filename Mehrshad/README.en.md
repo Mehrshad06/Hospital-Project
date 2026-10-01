@@ -1,4 +1,4 @@
-# Mehrshad - modelling: apnea detection, AHI / severity and EEG sleep staging
+# Mehrshad - modelling: apnea detection, AHI / severity, EEG sleep staging, arousals and periodic limb movements
 
 *[نسخه فارسی / Persian version](README.md)*
 
@@ -10,14 +10,17 @@ that motivated every design choice are in [`../data/`](../data/README.en.md).
 |---|---|
 | [`01_apnea_detection_models.ipynb`](01_apnea_detection_models.ipynb) | 30-s apnea/hypopnea detection: rule baselines, 6 model families, signal ablation (EEG only, SpO2 only, ...), event types, nested Optuna tuning, calibration, per-person results, SHAP |
 | [`02_deep_learning_raw_signals.ipynb`](02_deep_learning_raw_signals.ipynb) | 1D-ResNet on raw 90-s windows (GPU), same folds as 01, ensemble test |
-| [`03_ahi_and_severity.ipynb`](03_ahi_and_severity.ipynb) | Per-night AHI and AASM severity class vs the technician, against an automatic ODI and DOMINO's own automatic scoring |
+| [`03_ahi_and_severity.ipynb`](03_ahi_and_severity.ipynb) | Per-night AHI and AASM severity class vs the technician, against an automatic ODI and DOMINO's own automatic scoring; nested recalibration |
 | [`04_sleep_staging_eeg.ipynb`](04_sleep_staging_eeg.ipynb) | Sleep staging from EEG/EOG/EMG: DOMINO automatic vs YASA (pre-trained) vs our LightGBM vs stacked; automatic total sleep time |
-| [`05_final_model_and_inference.ipynb`](05_final_model_and_inference.ipynb) | Final model bundle, EDF-only inference check, **fully automatic AHI**, leave-one-person-out demo of `scripts/predict_night.py`, model card |
+| [`05_final_model_and_inference.ipynb`](05_final_model_and_inference.ipynb) | Final model bundle, EDF-only inference check, **fully automatic AHI, arousal index and PLM index**, leave-one-person-out demo of `scripts/predict_night.py`, model card |
+| [`06_arousal_detection_eeg.ipynb`](06_arousal_detection_eeg.ipynb) | EEG-arousal detection (which signals are needed), arousal index per night, and a nested test of whether arousal predictions improve apnea detection |
+| [`07_periodic_limb_movements.ipynb`](07_periodic_limb_movements.ipynb) | Second diagnosis from the leg EMG: leg-movement detector (AASM/WASM rule, nested threshold choice), learned PLM count model, PLM index and PLMD range, effect of leg-signal quality |
 
 ## How the models are evaluated
 
 * **Data:** 101 diagnostic nights of 88 people for apnea models (55 221 sleep epochs, 36 % with ≥ 5 s
-  of apnea/hypopnea); all 138 nights / 106 people for staging (96 343 scored epochs).
+  of apnea/hypopnea); all 138 nights / 106 people for staging (96 343 scored epochs) and arousals;
+  the 132 nights with scored leg movements for PLM.
 * **5-fold cross-validation grouped by person** - no person is ever in training and test data at the
   same time; hyper-parameters are tuned *inside* the training folds.
 * **95 % confidence intervals by resampling people** (cluster bootstrap), because epochs of one night
@@ -83,11 +86,19 @@ make deep models pay off.
 | Probability sum (LightGBM) | 0.74 (0.56-0.90) | 12.2 | **81 %** | **0.71** (0.56-0.84) | 84 % |
 | Automatic ODI from raw SpO2 | 0.73 (0.61-0.83) | 14.5 | 69 % | 0.60 (0.48-0.70) | 83 % |
 | DOMINO automatic scoring (81 nights) | 0.44 (0.25-0.59) | 23.6 | 43 % | 0.34 (0.22-0.46) | 65 % |
+| *Poisson + nested isotonic recalibration* | 0.80 (0.64-0.92) | 12.1 | 77 % | 0.70 (0.56-0.82) | 85 % |
+| *Poisson + nested log-linear recalibration* | 0.67 (0.52-0.79) | 16.0 | 70 % | 0.66 (0.54-0.78) | 86 % |
 
 Agreement is good but not perfect (limits of agreement ≈ ±40/h) and the estimates are compressed
 towards the middle: low AHIs are over-estimated (specificity at 5/h and 15/h is low - only 16 nights
 are below 5/h), very high AHIs under-estimated. All learned estimators are far better than DOMINO's
 automatic scoring before manual correction.
+
+**Recalibration does not cure the compression.** A mapping learned strictly inside the training folds
+(inner CV) has slopes ≈ 1 (0.95-1.17): ~70 training nights do not reveal a stable distortion. The
+log-linear mapping makes things worse; the isotonic one keeps ICC 0.80 but only *trades* sensitivity
+for specificity at 15/h (0.97 / 0.53 → 0.90 / 0.75). The plain Poisson model stays the main estimator;
+the real cure for the low range is more normal and mild nights.
 
 ### 4. Sleep staging from EEG (notebook 04; 138 nights)
 
@@ -106,13 +117,70 @@ estimates total sleep time with ICC 0.987 (mean absolute error 10 min).
 | Check | Result |
 |---|---|
 | **Fully automatic AHI** - automatic sleep staging + automatic event counting, no technician input (100 nights) | ICC **0.80**, MAE 11.0 events/h, bias −0.3/h, severity class correct **78 %**, weighted κ 0.68 - as good as with the technician's sleep time |
-| EDF-only inference path vs training pipeline (25 exported nights, 134 features) | median r = 1.00; 93 % of features r ≥ 0.99; SpO2 features r ≈ 0.95-0.98 (raw oximeter vs DOMINO's cleaned trend) |
-| `predict_night.py` on a person left out of training (P21) | AHI 25.6 vs 20.6/h (both *moderate*), sleep time 339 vs 344 min, staging κ 0.78 |
+| **Fully automatic EEG arousal index** (137 nights) | ICC **0.89**, MAE 8.3/h (0.90 with the technician's sleep time) |
+| **Fully automatic PLM index** (131 nights) | ICC **0.94**, MAE 5.7/h; PLMI > 15/h κ 0.68 (sensitivity 0.78, specificity 0.90); legs not flagged as noisy: ICC 0.95, κ 0.72 |
+| EDF-only inference path vs training pipeline (25 exported nights) | apnea/staging features (134): median r = 1.00, 93 % r ≥ 0.99, SpO2 features r ≈ 0.95-0.98 (raw oximeter vs DOMINO's cleaned trend); arousal features (25) and leg-movement detector counts (96): all r = 1.000 |
+| `predict_night.py` on a person left out of training (P21) | AHI 25.6 vs 20.6/h (both *moderate*), sleep time 339 vs 344 min, staging κ 0.78, EEG arousal index 32.6 vs 27.2/h, PLM index 2.1 vs 0.7/h |
 
 One 1-hour night with only 2 min of scored sleep (D088) has no automatic sleep and is excluded from
-the fully automatic AHI.
+the fully automatic indices. The PLMD-range κ is the least stable number: with only 37 PLMD-range
+nights it moves between 0.67 and 0.73 when the same model is retrained with a different row order,
+while the ICC stays at 0.94.
 
 ![Example report of predict_night.py](figures/05_example_report.png)
+
+### 6. EEG arousals (notebook 06; 138 nights, 73 741 sleep epochs)
+
+Notebook 01 showed that brain signals detect apnea only weakly. Arousals, however, are scored *from*
+the EEG, and 87 % of hypopneas end with one - so this notebook detects arousals directly and then
+tests, strictly nested, whether that helps apnea detection.
+
+| Signals used (LightGBM, CV by person) | AUROC for EEG-arousal epochs (95 % CI) |
+|---|---|
+| EEG 30-s band powers (as in notebook 01) | 0.705 (0.682-0.729) |
+| EEG sub-epoch "jump" features (seconds-long shifts to fast/theta activity) | 0.717 (0.699-0.734) |
+| EEG band powers + jump features | 0.764 (0.744-0.785) |
+| + EOG / chin EMG | 0.776 (0.757-0.795) |
+| + heart rate | 0.775 (0.757-0.793) |
+| **all signals (+ respiration, SpO2)** | **0.823** (0.806-0.839) |
+
+* **Arousal index per night** (Poisson count model): from brain + muscle signals alone ICC 0.60; with all
+  signals **ICC 0.90** (MAE 7.9/h). Most arousals in these patients are respiratory arousals, so the
+  respiratory channels are needed for a usable index.
+* **Arousals do not improve apnea detection.** Adding the nested arousal probability (epoch ± 2
+  neighbours) to the apnea model changes AUROC by 0.0000 (95 % CI −0.0009 to +0.0008); hypopnea recall
+  is unchanged. The respiratory and SpO2 features already contain that information. In this lab
+  **EEG's value is sleep staging and arousal scoring, not apnea detection.**
+
+![Arousal detection by signal set](figures/06_arousal_detection.png)
+
+### 7. Periodic limb movements (notebook 07; 132 nights, 29 625 scored leg movements)
+
+The leg EMG of every night supports a second diagnosis. Two approaches, both nested by person:
+a **rule-based detector** (`sleeplab.limb`: EMG envelope above the resting level → bilateral merging →
+≥ 4 movements 5-90 s apart) whose thresholds are chosen on training people only, and a **learned PLM
+count model** (LightGBM Poisson on the detector counts at 16 threshold settings + leg-signal quality +
+airflow/SpO2 context).
+
+* **Leg-movement detection:** F1 0.67 (precision 0.59, recall 0.79); the nested threshold choice is
+  14 µV above rest in 4 of 5 folds (an interior optimum of the 4-32 µV grid).
+
+| PLM index estimator | ICC (all 132 nights) | MAE (/h) | ICC clean legs (118) | PLMI > 15/h: κ (sens. / spec.) |
+|---|---|---|---|---|
+| rule, with the technician's respiratory events | 0.67 | 12.4 | 0.88 | 0.75 (1.00 / 0.84) |
+| rule, fully automatic | 0.65 | 14.2 | 0.84 | 0.75 (1.00 / 0.84) |
+| count model, with the technician's respiratory events | 0.945 | 5.3 | 0.96 | 0.67 (0.81 / 0.88) |
+| **count model, fully automatic** (deployed) | **0.943** | **5.5** | **0.96** | 0.67 (0.81 / 0.88) |
+
+* The technician's respiratory scoring (normally used to discard leg movements at the end of a
+  breathing event) is **not needed**: the model's airflow/SpO2 context does the same job.
+* The rule never misses a PLMD-range night (sensitivity 1.00) but raises more false alarms; the count
+  model is far more accurate for the index itself.
+* **Signal quality decides:** on 14 nights with a high leg resting level (> 3 µV; noise or ECG
+  contamination) neither method works (ICC −0.07 rule, 0.12-0.15 model). `predict_night.py` therefore
+  reports the leg resting level and flags such nights for manual review.
+
+![PLM index, fully automatic](figures/07_plm_index.png)
 
 ## Use the model on a new night
 
@@ -120,8 +188,9 @@ the fully automatic AHI.
 python scripts/predict_night.py path/to/night.edf --out prediction/night1
 ```
 
-Writes `summary.json` (sleep time, sleep architecture, estimated AHI and severity), `epochs.csv`
-(per-epoch stage and event probabilities) and `report.png`. The EDF must be a DOMINO *Export Raw Data*
+Writes `summary.json` (sleep time, sleep architecture, estimated AHI and severity, EEG arousal index,
+PLM index with a PLMI > 15/h flag, leg-EMG quality), `epochs.csv` (per-epoch stage and event
+probabilities, expected apnea/hypopnea, arousal and PLM counts) and `report.png`. The EDF must be a DOMINO *Export Raw Data*
 file; the patient name in the EDF header is never copied. Retrain the bundle with
 `python scripts/train_final_models.py`.
 
