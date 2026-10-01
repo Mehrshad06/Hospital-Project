@@ -1,0 +1,205 @@
+"""Apply the trained models to a new night, given only its EDF file.
+
+The EDF must come from DOMINO's *Export Raw Data* (either montage).  Signals are conditioned exactly as
+for the training data (``scripts/build_dataset.py``), so features are identical - this was verified on
+the training nights in ``Mehrshad/05_final_model_and_inference.ipynb``.
+
+    from sleeplab.inference import NightPredictor
+    res = NightPredictor.load("Mehrshad/models").predict("night.edf")
+    res.summary      # AHI, severity, sleep time, ...
+    res.epochs       # per-epoch stage and event probabilities
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from . import dataset, features
+from .channels import EDF_ALIASES, EDF_DIFF, TARGET_FS, envelope, heart_rate_from_ecg, resample
+from .config import EPOCH_S, RESP_FS, SLEEP_STAGES
+from .export import ExportedNight
+
+STAGES = ["W", "N1", "N2", "N3", "R"]
+POS_EDF = {6: 0, 3: 1, 4: 2, 1: 3, 2: 4}  # EDF "Pos." code -> canonical (supine, left, right, prone, upright)
+
+
+# --------------------------------------------------------------------------------------
+# EDF -> canonical signal arrays
+# --------------------------------------------------------------------------------------
+def load_edf_signals(edf_path: Path) -> dict:
+    night = ExportedNight(edf_path, None)
+    info = night.edf_info()
+    dur = info["duration_s"]
+    labels = sorted({a for al in EDF_ALIASES.values() for a in al} | {x for pr in EDF_DIFF.values() for p in pr for x in p}
+                    | {"SPO2", "Pos."})
+    raw = night.read_edf_channels(labels)
+    sig: dict[str, np.ndarray] = {}
+    for canon, pairs in EDF_DIFF.items():
+        pr = next((p for p in pairs if p[0] in raw and p[1] in raw), None)
+        if pr:
+            sig[canon] = resample(raw[pr[0]][0] - raw[pr[1]][0], raw[pr[0]][1], TARGET_FS[canon])
+    for canon, aliases in EDF_ALIASES.items():
+        lab = next((a for a in aliases if a in raw), None)
+        if lab is None or canon in sig:
+            continue
+        x, fs = raw[lab]
+        if canon == "SNORE":
+            sig["SNORE_ENV"] = envelope(x, fs, RESP_FS)
+        else:
+            sig[canon] = resample(x, fs, TARGET_FS[canon])
+    n1 = int(np.floor(dur))
+
+    def per_second(lab: str, how: str = "mean") -> np.ndarray:
+        if lab not in raw:
+            return np.full(n1, np.nan, np.float32)
+        x, fs = raw[lab]
+        k = int(round(fs))
+        m = min(n1, len(x) // k)
+        blk = x[: m * k].reshape(m, k)
+        v = np.nanmedian(blk, 1) if how == "median" else np.nanmean(blk, 1)
+        return np.pad(v, (0, n1 - m), constant_values=np.nan).astype(np.float32)
+
+    spo2 = per_second("SPO2")
+    spo2[(spo2 < 50) | (spo2 > 100)] = np.nan
+    pos = pd.Series(np.round(per_second("Pos.", "median"))).map(POS_EDF).ffill().to_numpy(np.float32)
+    sig["SPO2"], sig["POSITION"] = spo2, pos
+    sig["HR"] = heart_rate_from_ecg(sig["ECG"], TARGET_FS["ECG"], n1) if "ECG" in sig else np.full(n1, np.nan, np.float32)
+    arrays = {}
+    for g, (chans, fs, _dtype) in dataset.GROUPS.items():
+        n = int(np.floor(dur * fs))
+        arr = np.full((len(chans), n), np.nan, np.float32)
+        for i, c in enumerate(chans):
+            if c in sig:
+                m = min(n, len(sig[c]))
+                arr[i, :m] = sig[c][:m]
+        arrays[g] = (arr, fs, chans)
+    return {"arrays": arrays, "duration_s": dur, "montage": "A" if "F4:A1" in info["labels"] else "B",
+            "present": sorted(sig)}
+
+
+def edf_features(sig: dict) -> pd.DataFrame:
+    (resp, rfs, rn), (slow, _, _), (exg, efs, en) = sig["arrays"]["resp"], sig["arrays"]["slow"], sig["arrays"]["exg"]
+    n_ep = int(sig["duration_s"] // EPOCH_S)
+    df = features.features_from_arrays(resp, rn, rfs, slow, exg, en, efs, n_ep)
+    df.insert(0, "epoch", np.arange(n_ep))
+    df.insert(1, "time_h", np.arange(n_ep) * EPOCH_S / 3600)
+    return df
+
+
+# --------------------------------------------------------------------------------------
+# staging features (identical in training and inference)
+# --------------------------------------------------------------------------------------
+def yasa_probabilities(exg: np.ndarray, names: list[str], fs: float) -> pd.DataFrame:
+    import mne
+    import yasa
+    sel = ["C4-M1" if np.isfinite(exg[names.index("C4-M1")]).any() else "C3-M2", "E1-M2", "CHIN"]
+    data = np.nan_to_num(np.stack([exg[names.index(c)].astype(np.float64) for c in sel])) * 1e-6
+    raw = mne.io.RawArray(data, mne.create_info(sel, fs, ch_types=["eeg", "eog", "emg"]), verbose=False)
+    pr = yasa.SleepStaging(raw, eeg_name=sel[0], eog_name=sel[1], emg_name=sel[2]).predict_proba()
+    pr = pr[STAGES].reset_index(drop=True)
+    pr.columns = [f"yasa_{c}" for c in STAGES]
+    pr.insert(0, "epoch", np.arange(len(pr)))
+    return pr
+
+
+def staging_table(feat: pd.DataFrame, yasa_prob: pd.DataFrame, group: str | None = None) -> pd.DataFrame:
+    """EEG/EOG/EMG features + YASA probabilities + +-2 epoch context (per night if ``group`` is given)."""
+    df = feat.merge(yasa_prob, on=[c for c in ["rec_id", "epoch"] if c in feat and c in yasa_prob], how="left")
+    base = [c for c in df.columns if c.startswith(("eeg_", "eog_", "emg_")) and not c.endswith(("_lag1", "_lag2", "_lead1", "_lead2"))]
+    src = [c for c in base if c.endswith(("_rel", "_log_power", "_log_rms", "_lr_corr", "_delta_beta", "_sef95"))]
+    src += [c for c in df.columns if c.startswith("yasa_")]
+    g = df.groupby(group) if group else None
+    extra = {}
+    for c in src:
+        for k, name, sh in [(1, "lag", 1), (2, "lag", 2), (1, "lead", -1), (2, "lead", -2)]:
+            col = f"{c}_{name}{k}"
+            if col not in df.columns:
+                extra[col] = g[c].shift(sh) if g is not None else df[c].shift(sh)
+    return pd.concat([df, pd.DataFrame(extra, index=df.index)], axis=1)
+
+
+def staging_columns(df: pd.DataFrame) -> list[str]:
+    return [c for c in df.columns if c.startswith(("eeg_", "eog_", "emg_", "yasa_"))] + ["time_h"]
+
+
+# --------------------------------------------------------------------------------------
+# predictor
+# --------------------------------------------------------------------------------------
+@dataclass
+class NightResult:
+    epochs: pd.DataFrame
+    summary: dict = field(default_factory=dict)
+
+
+class NightPredictor:
+    def __init__(self, bundle: dict):
+        self.b = bundle
+
+    @classmethod
+    def load(cls, folder: Path) -> "NightPredictor":
+        return cls(joblib.load(Path(folder) / "sleeplab_models.joblib"))
+
+    def predict(self, edf_path: Path) -> NightResult:
+        sig = load_edf_signals(edf_path)
+        feat = edf_features(sig)
+        exg, efs, en = sig["arrays"]["exg"]
+        yp = yasa_probabilities(exg, en, efs)
+        st = staging_table(feat, yp)
+        P = self.b["stager"].predict_proba(st[self.b["stager_features"]])
+        ep = feat[["epoch", "time_h"]].copy()
+        for i, s in enumerate(STAGES):
+            ep[f"p_{s}"] = P[:, i]
+        ep["stage"] = np.array(STAGES)[P.argmax(1)]
+        Xa = feat.reindex(columns=self.b["apnea_features"])
+        ep["p_event"] = self.b["apnea_clf"].predict_proba(Xa)[:, 1]
+        ep["expected_events"] = self.b["apnea_count"].predict(Xa)
+        sleep = ep.stage.isin(SLEEP_STAGES)
+        tst_h = sleep.sum() * EPOCH_S / 3600
+        ahi = ep.loc[sleep, "expected_events"].sum() / tst_h if tst_h > 0 else np.nan
+        spo2 = sig["arrays"]["slow"][0][0]
+        summary = {
+            "recording_hours": round(sig["duration_s"] / 3600, 2), "montage": sig["montage"],
+            "total_sleep_time_min": round(tst_h * 60, 1),
+            "sleep_efficiency_pct": round(100 * sleep.mean(), 1),
+            **{f"{s}_pct_of_sleep": round(100 * (ep.stage == s).sum() / max(sleep.sum(), 1), 1) for s in SLEEP_STAGES},
+            "estimated_AHI": round(float(ahi), 1), "estimated_severity": dataset.severity(ahi),
+            "epochs_with_event_pct": round(100 * float((ep.loc[sleep, "p_event"] >= 0.5).mean()), 1),
+            "mean_SpO2": round(float(np.nanmean(spo2)), 1), "min_SpO2": round(float(np.nanmin(spo2)), 1) if np.isfinite(spo2).any() else None,
+            "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
+            "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
+        }
+        return NightResult(ep, summary)
+
+
+def plot_report(res: NightResult, path: Path) -> Path:
+    import matplotlib.pyplot as plt
+    from . import plotting
+    plotting.setup()
+    ep = res.epochs
+    ypos = {"W": 4, "R": 3, "N1": 2, "N2": 1, "N3": 0}
+    fig, axes = plt.subplots(3, 1, figsize=(12, 6.5), sharex=True, gridspec_kw={"height_ratios": [1.2, 1, 1]})
+    axes[0].step(ep.time_h, ep.stage.map(ypos), where="post", color=plotting.SERIES[0], lw=1.2)
+    axes[0].set_yticks(list(ypos.values()), list(ypos.keys())); axes[0].set_title("Automatic hypnogram")
+    axes[1].fill_between(ep.time_h, ep.p_event, step="post", color=plotting.SERIES[1], alpha=0.7, lw=0)
+    axes[1].set_ylim(0, 1); axes[1].set_ylabel("P(event)"); axes[1].set_title("Apnea/hypopnea probability per 30-s epoch")
+    axes[2].plot(ep.time_h, ep.expected_events.rolling(120, min_periods=10, center=True).sum(), color=plotting.SERIES[0])
+    axes[2].set_ylabel("events / h"); axes[2].set_xlabel("hours since start"); axes[2].set_title("Local event rate (1-h window)")
+    s = res.summary
+    fig.suptitle(f"Estimated AHI {s['estimated_AHI']}/h ({s['estimated_severity']}) · TST {s['total_sleep_time_min']} min · "
+                 f"SE {s['sleep_efficiency_pct']} %", x=0.01, ha="left", fontsize=12, fontweight="bold")
+    fig.savefig(path, bbox_inches="tight", dpi=130)
+    plt.close(fig)
+    return Path(path)
+
+
+def save_result(res: NightResult, out_dir: Path) -> None:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    res.epochs.to_csv(out_dir / "epochs.csv", index=False)
+    (out_dir / "summary.json").write_text(json.dumps(res.summary, indent=1), encoding="utf-8")
+    plot_report(res, out_dir / "report.png")

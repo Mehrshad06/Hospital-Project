@@ -1,0 +1,5 @@
+cohort,study_type,nights,people,hours,median_h,with_report
+domino,diagnostic,81,68,494.7,6.4,66
+domino,titration,32,24,162.0,5.6,30
+export,diagnostic,20,20,123.7,6.4,0
+export,titration,5,5,27.9,6.2,0

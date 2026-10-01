@@ -1,0 +1,115 @@
+# Project context - read this first
+
+*[نسخه فارسی / Persian version](PROJECT_CONTEXT.md)*
+
+A compact briefing for anyone (human or AI assistant) picking up the project. It says **what is
+where, how the data are organised, which decisions were made and why, and what to do next**.
+Last updated: 2026-10-01.
+
+## 1. Goal
+
+Automatic analysis of hospital polysomnography (PSG) recordings: detect sleep-apnea events,
+estimate the apnea-hypopnea index (AHI) and OSA severity, and stage sleep from EEG - validated so
+that the numbers can be trusted for a small, single-centre cohort. Team proposal: `Proposal.pdf`
+(outside git, in `2/main/1/test/porpozal`).
+
+## 2. Where everything is
+
+| Location | What | In git? |
+|---|---|---|
+| `C:\Me\Hospital-Project\` | this repository (GitHub `Mehrshad06/Hospital-Project`, private) | yes |
+| `C:\Me\Hosbital_Rasol\1_dont_edit\` | **read-only** originals: `00000` = native DOMINO database (90 patients, 124 night folders, 171 GB), 25 export folders (EDF + XLSX, named by patient) | no |
+| `C:\Me\Hosbital_Rasol\2\main\1..25\` | working copy of the 25 exported nights (EDF + XLSX; folder 1 also has the native DOMINO folder of that night) | no |
+| `C:\Me\Hosbital_Rasol\2\main\00\` | previous modelling version (v1 notebooks 01-08) - superseded, kept locally | no |
+| `C:\Me\Hosbital_Rasol\2\app\` | photos of the DOMINO software at the hospital (contain names - only redacted crops are in `docs/images`) | no |
+| `C:\Me\Hosbital_Rasol\2\dataset\` | **anonymised dataset** (138 nights, 11 GB), built by `scripts/build_dataset.py` | no |
+| `C:\Me\Hosbital_Rasol\2\cache\` | `epoch_features.parquet` (96 916 epochs × 155 cols), out-of-fold predictions, YASA probabilities, CNN window tensor | no |
+| `C:\Me\Hosbital_Rasol\2\private\id_key.csv` | the only name ↔ ID link | **never** |
+
+Paths are set in `src/sleeplab/config.py` and can be overridden with environment variables
+`SLEEPLAB_EXPORT_ROOT`, `SLEEPLAB_DOMINO_ROOT`, `SLEEPLAB_DATASET_ROOT`, `SLEEPLAB_PRIVATE_ROOT`,
+`SLEEPLAB_CACHE_ROOT`.
+
+## 3. Repository map
+
+```
+README.md                 overview + headline results
+PROJECT_CONTEXT.md        this file
+requirements.txt          pinned environment
+book/                     literature: 62 references, 37 open-access PDFs, catalog.csv, reading path
+data/                     data analysis notebooks 01-05 (+ figures/, tables/ with aggregate results only)
+docs/                     sleep-medicine primer, DOMINO export & file formats, privacy rules
+Mehrshad/                 modelling notebooks 01-05, results/, figures/, models/ (final model bundle)
+scripts/                  build_dataset.py, build_features.py, fetch_papers.py,
+                          train_final_models.py, predict_night.py
+src/sleeplab/             the Python package used everywhere:
+    config      paths & constants          domino     native DOMINO reader (.fes/.anl/.erg/.olm)
+    export      EDF + XLSX export reader   channels   canonical channels, resampling, ECG heart rate
+    dataset     dataset layout & AASM indices   features   30-s epoch features & labels
+    evaluate    subject-wise CV, bootstrap CIs, ICC, Bland-Altman   models   model zoo & CV runners
+    inference   EDF -> predictions         anonymize  IDs & identifier scan   plotting  figure style
+```
+
+**Documentation convention:** every README/doc exists twice - Persian as the main file (`README.md`,
+`docs/x.md`, `PROJECT_CONTEXT.md`, shown on GitHub) and English as `*.en.md`; keep both in sync.
+Notebooks, code and figure labels are English.
+
+## 4. Data model
+
+* **IDs:** `Sxxx` person · `P01-P25` exported nights (= folder numbers) · `D001-D113` native DOMINO
+  nights (chronological). 138 nights, 106 people; 101 diagnostic nights (88 people), 37 CPAP/BiPAP
+  titration nights. Only one person (S068) appears in both sources (P02 = their titration night).
+* **Time:** every night's time zero is the 30-s scoring boundary at/before the recording start;
+  all times are seconds from there (no calendar dates stored).
+* **Canonical channels** (per night, `.npy`): `exg` 11 ch @128 Hz (6 EEG, 2 EOG, chin, 2 legs) ·
+  `ecg` @256 Hz · `resp` 6 ch @32 Hz (nasal pressure, thermistor, effort, RIP thorax/abdomen, snore
+  envelope) · `slow` @1 Hz (SpO2, heart rate from our own ECG R-peak detection, body position).
+* **Labels:** scorer-approved events (`events.parquet`) and hypnogram (`hypnogram.parquet`);
+  DOMINO's *automatic* scoring is also kept (`events_auto.parquet`, `stage_auto`) as a benchmark.
+* **Epoch label** `y_ah` = ≥ 5 s of apnea/hypopnea in a 30-s *sleep* epoch; `n_ah_start` = number of
+  events starting in the epoch (AASM counting → AHI).
+
+## 5. Key decisions (and why)
+
+| Decision | Why |
+|---|---|
+| Decode the native DOMINO database | 25 → 138 nights; validated sample-exact against the EDF export and against 96 clinical reports (AHI r 0.998) |
+| Inputs = raw signals only | DOMINO's analysis sheets are derived from the scoring (leakage) |
+| Heart rate from our own ECG R-peaks; one SpO2 artefact filter for all sources | training and new-EDF inference see identical features (verified, median r = 1.00) |
+| Split / tune / evaluate **by person**, CIs by resampling people | epochs are highly correlated (design effect ≈ 180); 5 test people give a CI 0.27 wide |
+| Features relative to each night's breathing baseline, **no per-night z-scoring** | z-scoring lowered AUROC (0.892 → 0.859) because event prevalence ranges 0-98 % between nights |
+| Titration periods excluded from apnea training, kept for staging | CPAP suppresses events and changes the airflow signal |
+| LightGBM as the main model (apnea, event counts, staging) | best and fastest; a raw-signal CNN (AUROC 0.83) and a CNN+LightGBM ensemble (0.88) were tested and are worse than LightGBM alone (0.89) |
+
+## 6. Environment
+
+* Python: `C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe` (has everything incl.
+  torch 2.5.1+cu121 → RTX 4070 GPU). Jupyter kernel `py312gpu`.
+* Run notebooks headless: `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=py312gpu <nb>`.
+* Set `PYTHONIOENCODING=utf-8` on Windows.
+
+## 7. How to rebuild everything
+
+```bash
+python scripts/build_dataset.py --workers 6      # ~5 min: 2/dataset + private/id_key.csv
+python scripts/build_features.py --workers 8     # ~30 s: 2/cache/epoch_features.parquet
+# data/01-05 and Mehrshad/01-05 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02)
+python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
+python scripts/predict_night.py <night.edf> --out prediction/
+python scripts/fetch_papers.py                   # refresh book/
+```
+
+## 8. Status and next steps
+
+Current results (5-fold CV by person, 95 % CIs over people): apnea epochs AUROC 0.891 (0.856-0.920);
+AHI per night ICC 0.80, severity class 78-81 % correct; sleep staging κ 0.73; fully automatic AHI
+(no technician) ICC 0.80. EEG alone detects apnea only weakly (AUROC 0.58) and adds nothing on top of
+respiratory signals; a raw-signal CNN (0.83) does not beat LightGBM. Details: `Mehrshad/README.en.md`.
+
+Open items, in order of value:
+
+1. **More nights** exported from DOMINO (normal/mild OSA and non-OSA disorders are rare) - `docs/domino_export_and_formats.en.md`.
+2. External validation / pre-training on public PSG (NSRR SHHS/MESA, PhysioNet) - `book/06_tools_and_datasets`.
+3. Event-level (second-resolution) detection instead of 30-s epochs; RERA and central-apnea specific models.
+4. Other disorders (PLMD from leg EMG, REM behaviour disorder, narcolepsy) once enough cases exist.
+5. A second scorer for a subset of nights to measure inter-rater agreement in this lab.

@@ -1,0 +1,11 @@
+signals,n_features,AUROC,lo,hi,PR_AUC,kappa
+EEG only (brain),34,0.583,0.539,0.627,0.41,0.049
+EEG + EOG + EMG,45,0.652,0.605,0.693,0.458,0.131
+SpO2 only (oximeter),11,0.874,0.841,0.902,0.74,0.576
+heart rate + position,10,0.65,0.61,0.693,0.477,0.195
+airflow only,30,0.815,0.779,0.852,0.695,0.482
+effort belts only,36,0.787,0.756,0.82,0.687,0.407
+airflow + effort,66,0.822,0.787,0.857,0.709,0.486
+airflow + effort + SpO2,77,0.89,0.854,0.919,0.778,0.601
+all except EEG/EOG/EMG,89,0.892,0.86,0.921,0.788,0.605
+all signals,134,0.891,0.86,0.921,0.788,0.601

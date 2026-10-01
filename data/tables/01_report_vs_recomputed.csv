@@ -1,0 +1,7 @@
+index,n,pearson_r,"ICC(2,1)",median_abs_diff,within_10pct_or_2
+AHI,96,0.9977,0.9975,0.2297,0.9583
+TST (min),96,0.9997,0.9997,0.0,1.0
+Sleep efficiency (%),96,0.99,0.9847,1.4785,0.9792
+Obstructive apnea index,96,0.9995,0.9995,0.004,0.9896
+Central apnea index,96,0.9495,0.9445,0.0,0.9792
+Hypopnea index,96,0.9973,0.9973,0.1617,0.9583

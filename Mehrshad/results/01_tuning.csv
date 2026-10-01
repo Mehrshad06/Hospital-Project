@@ -1,0 +1,3 @@
+LightGBM,AUROC,AUROC_lo,AUROC_hi,PR_AUC,PR_AUC_lo,PR_AUC_hi,Brier,sensitivity,specificity,PPV,F1,MCC,kappa
+default settings,0.891,0.856,0.92,0.788,0.696,0.876,0.129,0.718,0.875,0.766,0.741,0.602,0.601
+nested Optuna (20 trials x 3 inner folds),0.891,0.855,0.92,0.785,0.688,0.877,0.129,0.719,0.876,0.769,0.743,0.604,0.603

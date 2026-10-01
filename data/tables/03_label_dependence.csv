@@ -1,0 +1,8 @@
+,0
+median lag-1 autocorrelation of y_ah within a night,0.353
+ICC(1) of y_ah between nights,0.329
+mean epochs per night,546.743
+design effect 1+(m-1)ICC,180.286
+nominal epochs,55221.0
+effective sample size (epochs / design effect),306.297
+median length of a positive run (epochs),2.0

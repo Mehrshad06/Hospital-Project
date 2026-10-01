@@ -1,0 +1,17 @@
+diagnosis_codes,people,percent
+OSA_severe,32,39.0
+none_reported,16,19.5
+PLMD,16,19.5
+OSA_moderate,13,15.9
+hypoxemia,12,14.6
+OSA_mild,12,14.6
+PAP_titration,9,11.0
+insomnia,6,7.3
+PLMD_suspected,2,2.4
+hypersomnia,2,2.4
+Kleine-Levin,1,1.2
+narcolepsy,1,1.2
+OSA,1,1.2
+epileptiform,1,1.2
+overlap_asthma,1,1.2
+central_events,1,1.2

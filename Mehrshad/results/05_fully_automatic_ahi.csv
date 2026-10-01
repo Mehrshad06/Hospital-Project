@@ -1,0 +1,13 @@
+,0
+n,100.0
+n_skipped,1.0
+pearson_r,0.819
+spearman_rho,0.802
+icc_2_1,0.804
+mae,11.047
+bias,-0.343
+loa_low,-39.962
+loa_high,39.276
+severity_accuracy,0.78
+severity_kappa_linear,0.682
+osa_ge15_accuracy,0.83

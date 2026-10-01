@@ -1,0 +1,7 @@
+,0
+macro F1,0.573
+Cohen's kappa,0.588
+recall none,0.785
+recall hypopnea,0.714
+recall obstructive,0.85
+recall central,0.026

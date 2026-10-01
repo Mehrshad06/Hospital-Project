@@ -1,0 +1,4 @@
+rule,sensitivity,specificity,PPV,F1,kappa
+SpO2 drop >= 3 % (next 45 s),0.955,0.459,0.502,0.658,0.347
+nasal-pressure amplitude < 70 % of baseline,0.926,0.392,0.465,0.619,0.262
+airflow < 70 % AND SpO2 drop >= 3 %,0.888,0.616,0.569,0.694,0.45
