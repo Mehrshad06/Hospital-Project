@@ -1,0 +1,8 @@
+target,train nights,positives,clinical rule,demographics only,logistic regression,SVM (RBF),random forest,LightGBM,selected
+Moderate-to-severe OSA (AHI ≥ 15/h),72,54,0.976,0.71,0.975,0.944,0.975,0.97,clinical rule
+Severe OSA (AHI ≥ 30/h),72,37,0.99,0.668,0.98,0.956,0.989,0.994,clinical rule
+PLMD range (PLM index > 15/h),72,15,0.968,0.498,0.857,0.79,0.905,0.935,clinical rule
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),72,16,0.999,0.63,0.975,0.954,0.983,0.992,clinical rule
+Low sleep efficiency (< 85 %),72,44,0.955,0.366,0.821,0.679,0.908,0.886,clinical rule
+Positional OSA (supine AHI ≥ 2 × non-supine),63,24,0.885,0.499,0.609,0.603,0.778,0.797,clinical rule
+REM-related OSA (REM AHI ≥ 2 × NREM),43,11,0.861,0.354,0.714,0.666,0.824,0.815,clinical rule

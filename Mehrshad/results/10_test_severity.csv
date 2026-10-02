@@ -1,0 +1,5 @@
+model,selected,accuracy,weighted κ,κ 95% CI,macro F1,off by ≥ 2 classes
+clinical rule (calibrated AHI),True,0.842,0.85,0.67-1.00,0.767,0.0
+multinomial logistic,False,0.737,0.69,0.27-0.88,0.602,0.053
+LightGBM multiclass,False,0.789,0.804,0.59-0.92,0.708,0.0
+LightGBM regression + thresholds,False,0.789,0.804,0.59-0.92,0.708,0.0

@@ -38,7 +38,7 @@ requirements.txt          محیط با نسخه‌های ثابت
 book/                     مقاله‌ها: ۶۲ مرجع، ۳۷ PDF آزاد، catalog.csv، مسیر مطالعه
 data/                     نوت‌بوک‌های تحلیل داده ۰۱ تا ۰۶ (+ figures/، tables/ فقط با نتایج تجمیعی)
 docs/                     مقدمه‌ی پزشکی خواب، خروجی و فرمت فایل‌های DOMINO، قوانین حریم خصوصی
-Mehrshad/                 نوت‌بوک‌های مدل‌سازی ۰۱ تا ۰۹، results/، figures/، models/ (بسته‌ی مدل نهایی)
+Mehrshad/                 نوت‌بوک‌های مدل‌سازی ۰۱ تا ۱۰، results/، figures/، models/ (بسته‌ی مدل نهایی)
 report/                   گزارش PDF فارسی کل پروژه + build_report.py (اعداد از جدول‌های نتایج خوانده می‌شوند)
 scripts/                  build_dataset.py، build_features.py، audit_labels.py، fetch_papers.py،
                           train_final_models.py، predict_night.py
@@ -51,6 +51,7 @@ src/sleeplab/             پکیج پایتون که همه‌جا استفاد�
     limb        آشکارساز حرکت پا / PLM (قاعده‌ی AASM/WASM، شبکه‌ی آستانه‌ها، شمارش در هر اپک)
     sequence    شبکه‌ی bi-GRU روی کل شب (در Mehrshad/08 آزمایش شد، در مدل نهایی استفاده نمی‌شود)
     oximetry    ODI3/ODI4، T90، مساحت افت اکسیژن، بار هیپوکسیک (Azarbarzin 2019)
+    diagnosis   تشخیص اختلالات هر بیمار: برچسب‌ها، تقسیم ۸۰/۲۰ بر اساس فرد، خط دو مرحله‌ای (Mehrshad/10)
 ```
 
 **قرارداد مستندات:** هر README/سند دو نسخه دارد - فارسی به‌عنوان فایل اصلی (`README.md`، `docs/x.md`،
@@ -98,6 +99,7 @@ src/sleeplab/             پکیج پایتون که همه‌جا استفاد�
 | کنارگذاشتن پای پرنویز: وقتی یکی از کانال‌های پا پرنویز (بیش از ۳ میکروولت) یا صاف است، تشخیص فقط روی پای دیگر | ICC در ۳۶ شبِ تک‌پا از 0.58 به 0.74، و در کل از 0.951 به 0.959؛ شب‌های بدون هیچ پای قابل‌استفاده (۹ شب) علامت می‌خورند |
 | پیش‌بینی برانگیختگی به مدل آپنه داده **نمی‌شود** | آزمون کاملاً تودرتو: اختلاف AUROC برابر 0.0000 (بازه از −0.0009 تا +0.0008) |
 | هر AHI همراه با بازه‌ی ۹۰٪ split-conformal و احتمال کلاس‌های شدت گزارش می‌شود (باقی‌مانده‌های تخمین‌های خارج از fold روی افراد دیگر) | پوشش ۹۲٪؛ ۷۴٪ شب‌ها مطمئن با ۹۶٪ درستی، بقیه برای بازبینی علامت می‌خورند (`Mehrshad/09`) |
+| تشخیص هر بیمار = قاعده‌ی بالینی روی شاخص‌های خودکار (بدون لایه‌ی یادگیری دوم) | در مطالعه‌ی ۸۰/۲۰ بر اساس فرد، CV داخل افراد آموزشی برای همه‌ی اختلال‌ها قاعده را بر لجستیک/SVM/جنگل تصادفی/LightGBM ترجیح داد؛ AUROC آزمون 0.91 تا 1.00 برای OSA، PLMD و بازده خواب پایین (`Mehrshad/10`) |
 | بدون مدل دنباله‌ای روی کل شب (bi-GRU) | روی همان foldها آزمایش شد: برای اپک‌های آپنه و مرحله‌بندی از LightGBM بدتر است و میانگین‌گرفتن هم سودی ندارد (`Mehrshad/08`) |
 
 ## ۶. محیط اجرا
@@ -114,7 +116,7 @@ python scripts/build_dataset.py --workers 6      # حدود ۵ دقیقه: 2/mai
 python scripts/build_features.py --workers 8     # حدود ۳۰ ثانیه: 2/main/cache/epoch_features.parquet
 python scripts/audit_labels.py                   # وضعیت بازبینی هر شب -> 2/main/dataset/label_audit.csv
 # نوت‌بوک‌های data/01-06 و Mehrshad/01-08 (به همین ترتیب؛ Mehrshad 02 به 01 نیاز دارد، 03 به 01 و 02،
-# 05 به 03 و 04، 06 به 01؛ 07 فقط به ویژگی‌ها؛ 08 به 01، 03 و 04؛ 09 به 04)
+# 05 به 03 و 04، 06 به 01؛ 07 فقط به ویژگی‌ها؛ 08 به 01، 03 و 04؛ 09 و 10 به 04)
 python report/build_report.py                    # report/Hospital_PSG_summary_fa.pdf
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/

@@ -1,0 +1,71 @@
+seed,target,selected,rule test AUROC,demographics only test AUROC,logistic regression test AUROC,random forest test AUROC,LightGBM test AUROC,SVM (RBF) test AUROC,selected test AUROC
+1,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.964,0.768,0.893,0.946,0.964,0.857,0.964
+1,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.538,1.0,1.0,1.0,0.962,1.0
+1,PLMD range (PLM index > 15/h),clinical rule,0.933,0.733,0.956,0.867,0.911,0.911,0.933
+1,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.615,1.0,1.0,1.0,0.985,1.0
+1,Low sleep efficiency (< 85 %),clinical rule,1.0,0.339,0.893,1.0,1.0,0.911,1.0
+1,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.86,0.5,0.66,0.64,0.76,0.76,0.86
+1,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,1.0,0.417,1.0,1.0,1.0,1.0,1.0
+2,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.971,0.764,0.914,1.0,0.986,0.929,0.971
+2,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.617,1.0,1.0,1.0,1.0,1.0
+2,PLMD range (PLM index > 15/h),clinical rule,0.967,0.583,0.883,0.967,0.95,0.917,0.967
+2,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.736,1.0,1.0,1.0,0.871,1.0
+2,Low sleep efficiency (< 85 %),clinical rule,0.922,0.528,0.922,0.822,0.811,0.911,0.922
+2,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.833,0.639,0.741,0.741,0.796,0.667,0.833
+2,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.875,0.229,0.708,0.833,1.0,0.875,0.875
+3,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,1.0,0.893,0.964,1.0,1.0,1.0,1.0
+3,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.875,1.0,1.0,1.0,1.0,1.0
+3,PLMD range (PLM index > 15/h),clinical rule,0.946,0.625,0.929,0.929,0.964,0.893,0.946
+3,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.844,0.969,0.938,1.0,0.938,1.0
+3,Low sleep efficiency (< 85 %),clinical rule,1.0,0.326,0.833,1.0,1.0,0.847,1.0
+3,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.857,0.491,0.768,0.893,0.839,0.696,0.857
+3,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.917,0.521,0.625,0.875,0.833,0.667,0.917
+4,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.986,0.614,0.971,0.914,0.929,0.9,0.986
+4,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.75,1.0,1.0,1.0,1.0,1.0
+4,PLMD range (PLM index > 15/h),clinical rule,1.0,0.577,0.91,0.885,0.885,0.885,1.0
+4,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.742,0.983,1.0,1.0,0.9,1.0
+4,Low sleep efficiency (< 85 %),clinical rule,0.933,0.361,0.867,0.867,0.867,0.844,0.933
+4,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.875,0.664,0.641,0.656,0.75,0.625,0.875
+4,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.933,0.467,1.0,1.0,1.0,1.0,0.933
+5,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.946,0.598,0.804,0.893,0.911,0.893,0.946
+5,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.6,0.962,1.0,1.0,0.925,1.0
+5,PLMD range (PLM index > 15/h),clinical rule,1.0,0.643,0.982,1.0,1.0,0.964,1.0
+5,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,0.978,0.867,0.689,0.889,1.0,0.822,0.978
+5,Low sleep efficiency (< 85 %),clinical rule,0.988,0.544,0.962,1.0,0.962,0.912,0.988
+5,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.781,0.602,0.656,0.656,0.75,0.719,0.781
+5,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.875,0.75,1.0,1.0,1.0,1.0,0.875
+6,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.929,0.527,0.911,0.929,0.929,0.821,0.929
+6,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.65,0.975,0.988,1.0,0.938,1.0
+6,PLMD range (PLM index > 15/h),clinical rule,0.978,0.489,1.0,1.0,0.956,0.889,0.978
+6,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.754,0.985,1.0,1.0,0.969,1.0
+6,Low sleep efficiency (< 85 %),clinical rule,0.951,0.512,0.815,0.926,0.938,0.84,0.951
+6,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.917,0.812,0.833,0.861,0.958,0.819,0.917
+6,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.969,0.25,0.688,0.906,1.0,0.75,0.969
+7,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,1.0,0.44,0.905,1.0,1.0,0.905,1.0
+7,Severe OSA (AHI ≥ 30/h),clinical rule,0.986,0.571,0.971,1.0,1.0,0.943,0.986
+7,PLMD range (PLM index > 15/h),clinical rule,0.981,0.635,1.0,0.962,0.923,0.942,0.981
+7,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.548,0.81,0.976,0.976,0.929,1.0
+7,Low sleep efficiency (< 85 %),clinical rule,0.903,0.451,0.778,0.861,0.972,0.611,0.903
+7,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,1.0,0.642,0.783,0.733,0.85,0.767,1.0
+7,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.778,0.37,0.741,0.778,0.63,0.704,0.778
+8,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,1.0,0.548,0.952,1.0,1.0,0.857,1.0
+8,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.707,0.957,1.0,1.0,0.986,1.0
+8,PLMD range (PLM index > 15/h),clinical rule,0.95,0.683,0.85,0.8,0.933,0.767,0.95
+8,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,0.981,0.731,0.962,0.962,0.981,0.962,0.981
+8,Low sleep efficiency (< 85 %),clinical rule,1.0,0.361,0.667,0.986,0.972,0.667,1.0
+8,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.886,0.477,0.477,0.773,0.75,0.523,0.886
+8,REM-related OSA (REM AHI ≥ 2 × NREM),random forest,1.0,0.5,0.875,0.75,0.812,0.938,0.75
+9,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,1.0,0.583,0.881,1.0,1.0,0.881,1.0
+9,Severe OSA (AHI ≥ 30/h),clinical rule,0.986,0.686,1.0,1.0,1.0,0.971,0.986
+9,PLMD range (PLM index > 15/h),clinical rule,1.0,0.667,1.0,1.0,0.952,0.952,1.0
+9,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.712,0.981,1.0,1.0,0.981,1.0
+9,Low sleep efficiency (< 85 %),clinical rule,0.924,0.538,0.803,0.97,0.894,0.742,0.924
+9,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.967,0.725,0.717,0.667,0.8,0.717,0.967
+9,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.95,0.15,0.55,0.8,0.7,0.6,0.95
+10,Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,0.982,0.83,0.911,0.982,0.982,0.929,0.982
+10,Severe OSA (AHI ≥ 30/h),clinical rule,1.0,0.662,0.988,1.0,0.988,0.975,1.0
+10,PLMD range (PLM index > 15/h),clinical rule,0.946,0.464,0.964,0.893,0.946,0.893,0.946
+10,Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,1.0,0.889,1.0,1.0,1.0,0.978,1.0
+10,Low sleep efficiency (< 85 %),clinical rule,1.0,0.444,0.95,0.988,0.975,0.762,1.0
+10,Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,0.891,0.391,0.655,0.691,0.691,0.582,0.891
+10,REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,0.867,0.233,0.833,0.867,0.867,0.9,0.867

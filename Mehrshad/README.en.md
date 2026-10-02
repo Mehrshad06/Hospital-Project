@@ -23,6 +23,7 @@ that motivated every design choice are in [`../data/`](../data/README.en.md).
 | [`07_periodic_limb_movements.ipynb`](07_periodic_limb_movements.ipynb) | Second diagnosis from the leg EMG: leg-movement detector (AASM/WASM rule, nested threshold choice), learned PLM count model, leg-quality gating, PLM index and PLMD range |
 | [`08_sequence_models_and_stability.ipynb`](08_sequence_models_and_stability.ipynb) | Whole-night sequence model (bi-GRU) vs LightGBM on the same folds; repeated cross-validation (5 random splits) to measure how stable every headline number is |
 | [`09_uncertainty_and_clinical_metrics.ipynb`](09_uncertainty_and_clinical_metrics.ipynb) | AHI prediction intervals and severity probabilities (conformal, nested), REM/NREM/positional sub-indices and phenotypes, ODI/T90/desaturation area/hypoxic burden, comparison with published inter-scorer agreement and night-to-night variability |
+| [`10_disorder_diagnosis_80_20.ipynb`](10_disorder_diagnosis_80_20.ipynb) | Per-patient diagnosis of sleep disorders (OSA severity, PLMD, hypoxemia, low sleep efficiency, positional / REM-related OSA): person-wise 80/20 hold-out, two-stage pipeline, 6 candidate models, overfitting and leakage checks, 10 repeated splits, many data and result plots |
 
 ## How the models are evaluated
 
@@ -235,13 +236,49 @@ the 6 people with ≥ 2 technician-scored nights the technician's own AHI differ
 
 ![AHI with 90 % interval and calibration of the class probabilities](figures/09_ahi_uncertainty.png)
 
+### 10. Diagnosing sleep disorders per patient: 80/20 hold-out (notebook 10)
+
+80/20 split **by person** (68 training / 17 test people, stratified by OSA severity and PLMD); all signal
+models are retrained on the training people (out-of-fold features for them), candidate diagnosis models
+are compared by repeated CV inside the training people only, and the locked test set is evaluated once.
+One night with 1 min of sleep (D004) cannot be diagnosed and is excluded. Too rare to model: insomnia (6),
+narcolepsy (2), hypersomnia (2), central apnea (5).
+
+| Disorder | test nights (positive) | **selected model** test AUROC (95 % CI) | sens. / spec. | best learned classifier | demographics only | selected, 10 other 80/20 splits |
+|---|---|---|---|---|---|---|
+| Moderate-to-severe OSA | 19 (14) | **0.94** (0.81-1.00) | 0.93 / 0.60 | 0.91 (random forest) | 0.56 | 0.98 ± 0.03 |
+| Severe OSA | 19 (10) | **1.00** (1.00-1.00) | 1.00 / 1.00 | 1.00 (LightGBM) | 0.71 | 1.00 ± 0.01 |
+| PLMD range | 19 (6) | **0.91** (0.76-1.00) | 0.67 / 0.85 | 0.89 (SVM (RBF)) | 0.58 | 0.97 ± 0.03 |
+| Sleep-related hypoxemia | 19 (7) | **1.00** (1.00-1.00) | 1.00 / 1.00 | 1.00 (LightGBM) | 0.88 | 1.00 ± 0.01 |
+| Low sleep efficiency | 19 (11) | **0.98** (0.88-1.00) | 1.00 / 0.88 | 0.98 (SVM (RBF)) | 0.31 | 0.96 ± 0.04 |
+| Positional OSA | 15 (5) | **0.80** (0.50-1.00) | 0.60 / 0.80 | 0.76 (LightGBM) | 0.66 | 0.89 ± 0.06 |
+| REM-related OSA | 8 (2) | **1.00** (1.00-1.00) | 1.00 / 0.83 | 0.92 (random forest) | 0.17 | 0.89 ± 0.08 |
+
+* **Model selection:** for every disorder cross-validation chose the **clinical rule on
+  the automatic indices** (e.g. AHI ≥ 15 on the calibrated automatic AHI) over logistic regression, SVM,
+  random forest and LightGBM trained on 23 night-level features: with ~70 training nights a second learned
+  layer adds noise, not information. Demographics alone (age, sex, BMI) are not enough.
+* **OSA severity (4 classes), test:** 84% correct, weighted κ 0.85 (0.67-1.00), never off by
+  two classes (best learned model: LightGBM regression + thresholds, κ 0.80); over 10 other splits
+  88% ± 6% correct.
+* **Overfitting / bug checks:** shuffled labels give chance-level CV AUROC (permutation test, p = 0.005);
+  test nights behave like the out-of-fold training nights in stage 1 (no leakage); CV and test AUROC agree for
+  the selected models; flexible models show 0.05-0.18 in-sample optimism, which is why only CV/test numbers
+  are reported. With 19 test nights the CIs are wide - the repeated splits show the realistic spread.
+* REM-related OSA had only 8 evaluable test nights - not interpretable. Hypoxemia is close to a direct
+  measurement (T90 from the same oximeter), so its near-perfect AUROC is expected.
+
+![Test ROC curves](figures/10_test_roc.png)
+![Diagnosis panel of the test nights](figures/10_test_patient_panel.png)
+
 ## Use the model on a new night
 
 ```bash
 python scripts/predict_night.py path/to/night.edf --out prediction/night1
 ```
 
-Writes `summary.json` (sleep time, sleep architecture, estimated AHI (calibrated; the uncalibrated value
+Writes `summary.json` (a **diagnosis panel** - moderate-to-severe / severe OSA with probability, PLMD range, sleep-related
+hypoxemia, low sleep efficiency, positional / REM-related OSA suggestions - plus sleep time, sleep architecture, estimated AHI (calibrated; the uncalibrated value
 is kept) with a 90 % interval, severity class with class probabilities and a *confident / borderline* flag,
 REM / NREM / supine / non-supine AHI with phenotype suggestions, ODI3 / ODI4 / T90 / desaturation area,
 EEG arousal index, PLM index with a PLMI > 15/h flag, leg-EMG quality per leg),

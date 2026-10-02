@@ -41,7 +41,7 @@ requirements.txt          pinned environment
 book/                     literature: 62 references, 37 open-access PDFs, catalog.csv, reading path
 data/                     data analysis notebooks 01-06 (+ figures/, tables/ with aggregate results only)
 docs/                     sleep-medicine primer, DOMINO export & file formats, privacy rules
-Mehrshad/                 modelling notebooks 01-09, results/, figures/, models/ (final model bundle)
+Mehrshad/                 modelling notebooks 01-10, results/, figures/, models/ (final model bundle)
 report/                   Persian PDF summary of the whole project + build_report.py (numbers read from the result tables)
 scripts/                  build_dataset.py, build_features.py, audit_labels.py, fetch_papers.py,
                           train_final_models.py, predict_night.py
@@ -54,6 +54,7 @@ src/sleeplab/             the Python package used everywhere:
     limb        leg-movement / PLM detector (AASM/WASM rule, threshold grid, per-epoch counts)
     sequence    whole-night bi-GRU (tested in Mehrshad/08, not used in the final models)
     oximetry    ODI3/ODI4, T90, desaturation area, hypoxic burden (Azarbarzin 2019)
+    diagnosis   per-patient disorder diagnosis: labels, person-wise 80/20 split, two-stage pipeline (Mehrshad/10)
 ```
 
 **Documentation convention:** every README/doc exists twice - Persian as the main file (`README.md`,
@@ -101,6 +102,7 @@ Notebooks, code and figure labels are English.
 | Leg-quality gating: when one leg channel is noisy (> 3 µV) or flat, detect on the other leg only | ICC on the 36 one-leg nights 0.58 → 0.74, overall 0.951 → 0.959; nights without any usable leg (9) are flagged |
 | Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |
 | Every AHI is reported with a 90 % split-conformal interval and severity-class probabilities (residuals of out-of-fold estimates on other people) | coverage 92 %; 74 % of nights confident with 96 % accuracy, the rest flagged for review (`Mehrshad/09`) |
+| Per-patient diagnosis = clinical rule on the automatic indices (no second learned layer) | in a person-wise 80/20 study, CV inside the training people chose the rule over logistic/SVM/RF/LightGBM for every disorder; test AUROC 0.91-1.00 for OSA, PLMD, low sleep efficiency (`Mehrshad/10`) |
 | No whole-night sequence model (bi-GRU) | tested on the same folds: worse than LightGBM for apnea epochs and staging, no gain when averaged (`Mehrshad/08`) |
 
 ## 6. Environment
@@ -117,7 +119,7 @@ python scripts/build_dataset.py --workers 6      # ~5 min: 2/main/dataset + 2/ma
 python scripts/build_features.py --workers 8     # ~30 s: 2/main/cache/epoch_features.parquet
 python scripts/audit_labels.py                   # review status of every night -> 2/main/dataset/label_audit.csv
 # data/01-06 and Mehrshad/01-08 notebooks (in this order; Mehrshad 02 needs 01, 03 needs 01-02,
-# 05 needs 03-04, 06 needs 01; 07 needs only the features; 08 needs 01, 03, 04; 09 needs 04)
+# 05 needs 03-04, 06 needs 01; 07 needs only the features; 08 needs 01, 03, 04; 09 and 10 need 04)
 python report/build_report.py                    # report/Hospital_PSG_summary_fa.pdf
 python scripts/train_final_models.py             # Mehrshad/models/sleeplab_models.joblib
 python scripts/predict_night.py <night.edf> --out prediction/

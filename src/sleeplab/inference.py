@@ -205,11 +205,39 @@ class NightPredictor:
             for k in ("positional_OSA_suggested", "REM_related_OSA_suggested"):
                 if summary.get(k) is not None:
                     summary[k] = False
+        summary["diagnoses"] = self._diagnoses(summary, tst_h)
         summary.update({
             "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
             "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
         })
         return NightResult(ep, summary)
+
+    @staticmethod
+    def _diagnoses(s: dict, tst_h: float) -> dict:
+        """Diagnosis panel: the clinical rule on the automatic indices, which was selected by cross-validation
+        over learned classifiers for every disorder and evaluated on locked test people (Mehrshad/10).
+        ``probability`` only where an honest one exists (AHI-based, from the conformal residuals)."""
+        if not tst_h or tst_h < 0.5:
+            return {"note": "less than 30 min of automatic sleep - no diagnosis possible"}
+        p = s.get("severity_probabilities", {})
+        out = {
+            "moderate_to_severe_OSA (AHI >= 15/h)": {"present": s["estimated_AHI"] >= 15,
+                                                     "probability": round(p.get("moderate", 0) + p.get("severe", 0), 3) if p else None},
+            "severe_OSA (AHI >= 30/h)": {"present": s["estimated_AHI"] >= 30, "probability": p.get("severe") if p else None},
+            "sleep_related_hypoxemia (T90 >= 10 %)": {"present": (s.get("T90_pct_of_sleep") or 0) >= 10, "probability": None},
+            "low_sleep_efficiency (< 85 %)": {"present": s["sleep_efficiency_pct"] < 85, "probability": None},
+            "positional_OSA (suggestion)": {"present": s.get("positional_OSA_suggested"), "probability": None},
+            "REM_related_OSA (suggestion)": {"present": s.get("REM_related_OSA_suggested"), "probability": None},
+        }
+        tobool = lambda v: None if v is None else bool(v)  # noqa: E731  (numpy bools are not JSON-serialisable)
+        for v in out.values():
+            v["present"] = tobool(v["present"])
+            v["probability"] = None if v["probability"] is None else float(v["probability"])
+        if "estimated_PLM_index" in s:
+            usable = not s.get("leg_EMG_quality", "ok").startswith("no usable leg")
+            out["PLMD_range (PLM index > 15/h)"] = {"present": bool(s["PLM_index_above_15"]) if usable else None, "probability": None,
+                                                    **({} if usable else {"note": "no usable leg EMG - review manually"})}
+        return out
 
     # ---- additions validated in Mehrshad/09 -----------------------------------------------------------
     def _ahi_uncertainty(self, ahi: float) -> dict:

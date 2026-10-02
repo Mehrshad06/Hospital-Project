@@ -71,6 +71,27 @@ oxi = r("09_oximetry_biomarkers.csv").set_index("biomarker")
 ctx = r("09_context_literature.csv")
 imp = pd.read_csv(TAB / "06_impact_on_models.csv").set_index("setting")
 cnn = r("02_cnn_vs_lightgbm.csv").set_index("model")
+t10 = r("10_test_results.csv"); s10 = r("10_test_severity.csv"); rep10 = r("10_repeated_splits.csv"); rep10s = r("10_repeated_splits_severity.csv")
+cv10 = r("10_cv_selection.csv")
+DX_FA = {"Moderate-to-severe OSA (AHI ≥ 15/h)": "OSA متوسط تا شدید", "Severe OSA (AHI ≥ 30/h)": "OSA شدید",
+         "PLMD range (PLM index > 15/h)": "محدوده‌ی PLMD", "Sleep-related hypoxemia (T90 ≥ 10 % of sleep)": "هیپوکسمی خواب",
+         "Low sleep efficiency (< 85 %)": "بازده خواب پایین", "Positional OSA (supine AHI ≥ 2 × non-supine)": "OSA وضعیتی",
+         "REM-related OSA (REM AHI ≥ 2 × NREM)": "OSA وابسته به REM"}
+MODEL_FA = {"clinical rule": "قاعده‌ی بالینی", "demographics only": "فقط سن/جنس/BMI", "logistic regression": "رگرسیون لجستیک",
+            "random forest": "جنگل تصادفی", "LightGBM": "LightGBM", "SVM (RBF)": "SVM"}
+def dx_rows():
+    out = []
+    for t in dict.fromkeys(t10.target):
+        d = t10[t10.target == t]; sel_ = d[d.selected].iloc[0]
+        ml = d[~d.model.isin(["clinical rule", "demographics only"])].sort_values("AUROC").iloc[-1]
+        demo = d[d.model == "demographics only"].iloc[0]
+        rr = rep10[rep10.target == t]["selected test AUROC"]
+        out.append([DX_FA.get(t, t), f"{int(sel_['test nights'])} ({int(sel_.positives)})", f"{sel_.AUROC:.2f} ({sel_['AUROC 95% CI']})",
+                    f"{sel_.sensitivity:.2f} / {sel_.specificity:.2f}", f"{ml.AUROC:.2f} ({MODEL_FA.get(ml.model, ml.model)})", f"{demo.AUROC:.2f}",
+                    f"{rr.mean():.2f} ± {rr.std():.2f}"])
+    return pd.DataFrame(out, columns=["اختلال", "شب آزمون (مثبت)", "AUROC مدل انتخاب‌شده (بازه)", "حساسیت / ویژگی",
+                                      "بهترین طبقه‌بند یادگرفته‌شده", "فقط سن/جنس/BMI", f"در {rep10.seed.nunique()} تقسیم دیگر"])
+s10_rule = s10[s10.model.str.startswith("clinical rule")].iloc[0]
 
 a_ = imp.loc["(a) train all, evaluate all"]; c_ = imp.loc["(c) train reviewed, evaluate reviewed"]
 dep = ahi.loc["Poisson + log-linear recalibration"]; pois = ahi.loc["Poisson count model"]
@@ -143,6 +164,8 @@ code {{ direction: ltr; unicode-bidi: embed; font-family: Consolas, monospace; f
     ["مرحله‌بندی ۵ مرحله‌ای (κ)", f2(stk.kappa), stk["kappa 95% CI"], f"بین مراکز انسانی: 0.63؛ خودکار DOMINO: {f2(domst.kappa)}"],
     ["شاخص برانگیختگی، کاملاً خودکار (ICC)", f2(ari_fa.ICC), "-", "بین مراکز انسانی: 0.68"],
     ["شاخص PLM، کاملاً خودکار (ICC)", f"{f2(s_('PLM index ICC'))} ± {f2(s_('PLM index ICC', 'std'))}", "۵ تقسیم", "قاعده‌ی ساده: 0.71"],
+    ["تشخیص OSA متوسط-شدید، آزمون ۸۰/۲۰ (AUROC)", f"{rep10[rep10.target.str.startswith('Moderate')]['selected test AUROC'].mean():.2f}", f"میانگین {rep10.seed.nunique()} تقسیم", "فقط سن/جنس/BMI: 0.56"],
+    ["تشخیص محدوده‌ی PLMD، آزمون ۸۰/۲۰ (AUROC)", f"{rep10[rep10.target.str.startswith('PLMD')]['selected test AUROC'].mean():.2f}", f"میانگین {rep10.seed.nunique()} تقسیم", "فقط سن/جنس/BMI: 0.58"],
 ], columns=["معیار", "مقدار", "بازه / توضیح", "مقایسه"]))}
 <div class="box"><b>مهم‌ترین یافته‌ها</b><ul>
 <li><b>اول برچسب‌ها، بعد مدل:</b> ۱۲ شب از ۱۳۸ شب هرگز توسط تکنسین بازبینی نشده بودند (امتیازدهی‌شان همان
@@ -267,12 +290,32 @@ SpO2 {f2(abl.loc['SpO2 only (oximeter)', 'AUROC'])}، جریان هوا + تلا
 <p>همه‌ی نتایج اصلی با عوض‌شدن تقسیم کمتر از 0.01 تغییر می‌کنند؛ فقط PLM ناپایدارتر است. مدل bi-GRU روی کل شب
 برای آپنه ({seqa.iloc[1, 1]:.3f} در برابر {seqa.iloc[0, 1]:.3f}) و مرحله‌بندی ({seqs.iloc[1, 1]:.3f} در برابر {seqs.iloc[0, 1]:.3f}) بهتر از LightGBM نبود.</p>
 
-<h3>۵-۸. در مقایسه با مقالات</h3>
+<h3>۵-۸. تشخیص اختلالات خواب برای هر بیمار: تقسیم ۸۰/۲۰</h3>
+<p>افراد به ۸۰٪ آموزش (۶۸ نفر) و ۲۰٪ آزمون (۱۷ نفر، ۱۹ شب) تقسیم شدند - <b>بر اساس فرد</b> و طبقه‌بندی‌شده بر اساس
+شدت OSA و PLMD. همه‌ی مدل‌های سیگنال فقط روی افراد آموزشی دوباره آموزش دیدند (برای خودشان با ویژگی‌های خارج از
+fold)، شش مدل تشخیص (قاعده‌ی بالینی، فقط سن/جنس/BMI، رگرسیون لجستیک، SVM، جنگل تصادفی، LightGBM) فقط با CV تکراری
+داخل افراد آموزشی مقایسه شدند و مجموعه‌ی آزمون قفل‌شده <b>یک بار</b> ارزیابی شد.
+{"برای همه‌ی اختلال‌ها" if (cv10.selected == "clinical rule").all() else "برای بیشتر اختلال‌ها"} CV <b>قاعده‌ی بالینی روی شاخص‌های خودکار</b>
+را انتخاب کرد: با حدود ۷۰ شب آموزشی، یک لایه‌ی یادگیری دوم فقط نویز اضافه می‌کند.</p>
+<p class="small">تعریف‌ها: OSA متوسط تا شدید یعنی <span class="num">AHI ≥ 15</span> در ساعت، OSA شدید یعنی <span class="num">AHI ≥ 30</span>،
+محدوده‌ی PLMD یعنی <span class="num">PLMI > 15</span>، هیپوکسمی خواب یعنی دست‌کم ۱۰٪ زمان خواب با SpO2 کمتر از ۹۰٪، بازده خواب پایین یعنی
+کمتر از ۸۵٪، OSA وضعیتی/وابسته به REM یعنی AHI طاق‌باز/REM دست‌کم دو برابر بقیه.</p>
+{table(dx_rows(), "small")}
+<p>شدت OSA (۴ کلاس) روی آزمون: {pct(s10_rule.accuracy)} درست، κ وزنی <span class="num">{f2(s10_rule['weighted κ'])} ({s10_rule['κ 95% CI']})</span>؛ در
+{rep10s.seed.nunique()} تقسیم دیگر {pct(rep10s['severity accuracy (rule)'].mean())} ± {pct(rep10s['severity accuracy (rule)'].std())}.
+بررسی‌ها: با برچسب‌های جابه‌جاشده AUROC به سطح شانس می‌رسد (آزمون جایگشت، p = 0.005)؛ CV و آزمون هم‌خوان‌اند؛ با ۱۹ شب
+آزمون بازه‌ها پهن‌اند. بی‌خوابی، نارکولپسی، پرخوابی و آپنه‌ی مرکزی برای مدل‌سازی خیلی کم‌اند.</p>
+{fig("Mehrshad/figures/10_test_roc.png", "منحنی‌های ROC روی افراد آزمون (★ = مدلی که CV قبل از دیدن آزمون انتخاب کرد)", 98)}
+{fig("Mehrshad/figures/10_test_patient_panel.png", "پنل تشخیص شب‌های آزمون: تکنسین (چپ) در برابر خودکار (راست)", 90)}
+{fig("Mehrshad/figures/10_repeated_splits.png", "AUROC آزمون در ۱۰ تقسیم تصادفی ۸۰/۲۰ دیگر (لوزی سیاه = تقسیم اصلی)", 95)}
+
+<h3>۵-۹. در مقایسه با مقالات</h3>
 {table(ctx.assign(measure=ctx.measure.map(lambda m: CTX_FA.get(m, m))).rename(columns={"measure": "معیار", "published value": "مقدار منتشرشده", "source (book/)": "منبع", "this project (out-of-fold)": "این پروژه"}), "small")}
 
 <h2 class="pb">۶. ابزار نهایی برای یک شب جدید</h2>
 <p><code>python scripts/predict_night.py night.edf --out prediction/</code> - ورودی فقط یک فایل EDF از DOMINO است.
-خروجی: زمان و ساختار خواب، AHI با بازه‌ی ۹۰٪ و احتمال هر کلاس شدت (و برچسب «مطمئن/مرزی»)، AHI در REM/NREM و
+خروجی: <b>پنل تشخیص</b> (OSA متوسط-شدید و شدید با احتمال، PLMD، هیپوکسمی، بازده خواب پایین، پیشنهاد OSA وضعیتی/REM)،
+زمان و ساختار خواب، AHI با بازه‌ی ۹۰٪ و احتمال هر کلاس شدت (و برچسب «مطمئن/مرزی»)، AHI در REM/NREM و
 طاق‌باز/غیرطاق‌باز با پیشنهاد فنوتیپ، ODI3/ODI4، T90، مساحت افت اکسیژن، شاخص برانگیختگی، شاخص PLM و کیفیت
 سیگنال هر پا. ویژگی‌هایی که از EDF ساخته می‌شوند با خط پردازش آموزش یکسان‌اند (r = 1.00؛ SpO2: 0.95-0.98).</p>
 {fig("Mehrshad/figures/05_example_report.png", "گزارش خودکار برای فردی که در آموزش نبود", 88)}
@@ -303,7 +346,7 @@ Varoquaux 2018، Van Calster 2019، Koo 2016، Riley 2020، Collins 2024 (آما
 <h2>پیوست: نقشه‌ی مخزن</h2>
 {table(pd.DataFrame([
     ["data/", "نوت‌بوک‌های ۰۱ تا ۰۶: کیفیت داده، آمار بیماران، برچسب‌ها، سیگنال‌ها، طراحی مطالعه، بازبینی برچسب‌ها"],
-    ["Mehrshad/", "نوت‌بوک‌های ۰۱ تا ۰۹: آپنه، یادگیری عمیق، AHI، مرحله‌بندی، مدل نهایی، برانگیختگی، PLM، پایداری، عدم‌قطعیت و شاخص‌های بالینی"],
+    ["Mehrshad/", "نوت‌بوک‌های ۰۱ تا ۱۰: آپنه، یادگیری عمیق، AHI، مرحله‌بندی، مدل نهایی، برانگیختگی، PLM، پایداری، عدم‌قطعیت و شاخص‌های بالینی، تشخیص اختلالات با تقسیم ۸۰/۲۰"],
     ["src/sleeplab/", "پکیج پایتون: خواننده‌ها، ویژگی‌ها، مدل‌ها، ارزیابی، اکسیمتری، PLM، پیش‌بینی"],
     ["scripts/", "ساخت دیتاست، ویژگی‌ها، بازبینی برچسب‌ها، آموزش مدل نهایی، پیش‌بینی یک شب، دانلود مقالات"],
     ["docs/", "مقدمه‌ی پزشکی خواب، فرمت فایل‌های DOMINO، منابع داده، حریم خصوصی"],

@@ -1,0 +1,43 @@
+target,model,selected,test nights,positives,AUROC,AUROC 95% CI,sensitivity,specificity,balanced accuracy,F1,Brier
+Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,True,19,14,0.943,0.81-1.00,0.929,0.6,0.764,0.897,0.091
+Moderate-to-severe OSA (AHI ≥ 15/h),demographics only,False,19,14,0.564,0.10-0.86,0.643,0.4,0.521,0.692,0.2
+Moderate-to-severe OSA (AHI ≥ 15/h),logistic regression,False,19,14,0.8,0.52-1.00,0.786,0.4,0.593,0.786,0.183
+Moderate-to-severe OSA (AHI ≥ 15/h),random forest,False,19,14,0.914,0.76-1.00,0.786,0.8,0.793,0.846,0.112
+Moderate-to-severe OSA (AHI ≥ 15/h),LightGBM,False,19,14,0.857,0.53-1.00,0.786,0.8,0.793,0.846,0.106
+Moderate-to-severe OSA (AHI ≥ 15/h),SVM (RBF),False,19,14,0.786,0.50-1.00,0.786,0.4,0.593,0.786,0.161
+Severe OSA (AHI ≥ 30/h),clinical rule,True,19,10,1.0,1.00-1.00,1.0,1.0,1.0,1.0,0.005
+Severe OSA (AHI ≥ 30/h),demographics only,False,19,10,0.711,0.33-0.94,0.6,0.444,0.522,0.571,0.205
+Severe OSA (AHI ≥ 30/h),logistic regression,False,19,10,0.989,0.93-1.00,1.0,0.889,0.944,0.952,0.052
+Severe OSA (AHI ≥ 30/h),random forest,False,19,10,1.0,1.00-1.00,1.0,1.0,1.0,1.0,0.004
+Severe OSA (AHI ≥ 30/h),LightGBM,False,19,10,1.0,1.00-1.00,1.0,1.0,1.0,1.0,0.0
+Severe OSA (AHI ≥ 30/h),SVM (RBF),False,19,10,0.978,0.89-1.00,0.9,0.889,0.894,0.9,0.082
+PLMD range (PLM index > 15/h),clinical rule,True,19,6,0.91,0.76-1.00,0.667,0.846,0.756,0.667,
+PLMD range (PLM index > 15/h),demographics only,False,19,6,0.583,0.30-0.83,0.833,0.308,0.571,0.5,0.225
+PLMD range (PLM index > 15/h),logistic regression,False,19,6,0.846,0.62-1.00,0.833,0.846,0.84,0.769,0.115
+PLMD range (PLM index > 15/h),random forest,False,19,6,0.782,0.58-0.96,0.667,0.769,0.718,0.615,0.173
+PLMD range (PLM index > 15/h),LightGBM,False,19,6,0.795,0.54-1.00,0.667,0.846,0.756,0.667,0.189
+PLMD range (PLM index > 15/h),SVM (RBF),False,19,6,0.885,0.73-1.00,0.833,0.846,0.84,0.769,0.143
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,True,19,7,1.0,1.00-1.00,1.0,1.0,1.0,1.0,
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),demographics only,False,19,7,0.881,0.67-1.00,0.571,0.833,0.702,0.615,0.197
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),logistic regression,False,19,7,0.964,0.85-1.00,0.714,1.0,0.857,0.833,0.114
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),random forest,False,19,7,1.0,1.00-1.00,0.857,1.0,0.929,0.923,0.051
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),LightGBM,False,19,7,1.0,1.00-1.00,1.0,1.0,1.0,1.0,0.003
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),SVM (RBF),False,19,7,0.917,0.72-1.00,0.571,1.0,0.786,0.727,0.141
+Low sleep efficiency (< 85 %),clinical rule,True,19,11,0.977,0.88-1.00,1.0,0.875,0.938,0.957,
+Low sleep efficiency (< 85 %),demographics only,False,19,11,0.307,0.08-0.64,0.0,1.0,0.5,0.0,0.277
+Low sleep efficiency (< 85 %),logistic regression,False,19,11,0.955,0.83-1.00,1.0,0.5,0.75,0.846,0.123
+Low sleep efficiency (< 85 %),random forest,False,19,11,0.909,0.69-1.00,1.0,0.875,0.938,0.957,0.1
+Low sleep efficiency (< 85 %),LightGBM,False,19,11,0.966,0.83-1.00,1.0,0.75,0.875,0.917,0.059
+Low sleep efficiency (< 85 %),SVM (RBF),False,19,11,0.977,0.89-1.00,1.0,0.875,0.938,0.957,0.131
+Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,True,15,5,0.8,0.50-1.00,0.6,0.8,0.7,0.6,
+Positional OSA (supine AHI ≥ 2 × non-supine),demographics only,False,15,5,0.66,0.31-0.94,0.2,0.9,0.55,0.286,0.22
+Positional OSA (supine AHI ≥ 2 × non-supine),logistic regression,False,15,5,0.7,0.32-1.00,0.8,0.5,0.65,0.571,0.216
+Positional OSA (supine AHI ≥ 2 × non-supine),random forest,False,15,5,0.7,0.30-1.00,0.6,0.6,0.6,0.5,0.207
+Positional OSA (supine AHI ≥ 2 × non-supine),LightGBM,False,15,5,0.76,0.41-1.00,0.6,0.7,0.65,0.545,0.21
+Positional OSA (supine AHI ≥ 2 × non-supine),SVM (RBF),False,15,5,0.58,0.17-0.95,0.6,0.6,0.6,0.5,0.219
+REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,True,8,2,1.0,1.00-1.00,1.0,0.833,0.917,0.8,
+REM-related OSA (REM AHI ≥ 2 × NREM),demographics only,False,8,2,0.167,0.00-0.50,1.0,0.0,0.5,0.4,0.208
+REM-related OSA (REM AHI ≥ 2 × NREM),logistic regression,False,8,2,0.667,0.14-1.00,0.5,0.833,0.667,0.5,0.189
+REM-related OSA (REM AHI ≥ 2 × NREM),random forest,False,8,2,0.917,0.67-1.00,1.0,0.833,0.917,0.8,0.139
+REM-related OSA (REM AHI ≥ 2 × NREM),LightGBM,False,8,2,0.583,0.00-1.00,0.5,0.833,0.667,0.5,0.175
+REM-related OSA (REM AHI ≥ 2 × NREM),SVM (RBF),False,8,2,0.5,0.00-1.00,0.5,0.833,0.667,0.5,0.145

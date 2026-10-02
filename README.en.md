@@ -36,6 +36,7 @@ All results: 5-fold cross-validation **grouped by person**, 95 % CIs from resamp
 | **Fully automatic** AHI (staging + events, no technician) | stacked stager + calibrated Poisson model | **ICC 0.956**, severity 87 % correct | - |
 | EEG arousal detection (126 nights) | LightGBM, all signals | **AUROC 0.827** (EEG alone 0.704) | - |
 | Arousal index per night, fully automatic | Poisson count model | **ICC 0.89** (0.91 with scored sleep), MAE 7.9/h | - |
+| **Per-patient diagnosis of sleep disorders**, 80/20 hold-out by person (17 locked test people) | clinical rule on the automatic indices (chosen by CV over 5 learned classifiers) | test AUROC: moderate-to-severe OSA 0.94, severe OSA 1.00, PLMD 0.91, low sleep efficiency 0.98; severity 84 % correct (`Mehrshad/10`) | demographics only: 0.31-0.88 |
 | **Uncertainty**: 90 % AHI interval + severity probabilities | conformal residuals, nested | interval right in **92 %** of nights; **74 %** of nights confident with **96 %** correct | - |
 | PLM index per night, fully automatic (120 nights) | leg-EMG detector with leg-quality gating + Poisson count model | **ICC 0.93 ± 0.03** over 5 splits (0.89-0.96), MAE ≈ 5/h; PLMI > 15/h κ 0.72 ± 0.04 | rule-based detector ICC 0.71 |
 
@@ -71,7 +72,7 @@ Main lessons (details in [`data/README.md`](data/README.en.md) and [`Mehrshad/RE
 |---|---|
 | [`book/`](book/README.en.md) | literature: 62 references with "why it matters", 37 open-access PDFs, reading path |
 | [`data/`](data/README.en.md) | data description, quality, decoder validation, label audit and statistical analysis (notebooks 01-06) |
-| [`Mehrshad/`](Mehrshad/README.en.md) | modelling notebooks 01-09 (apnea, deep learning, AHI, staging, final model, arousals, PLM, sequence models and stability, uncertainty and clinical metrics), results, figures, final model bundle |
+| [`Mehrshad/`](Mehrshad/README.en.md) | modelling notebooks 01-10 (apnea, deep learning, AHI, staging, final model, arousals, PLM, sequence models and stability, uncertainty and clinical metrics, per-patient disorder diagnosis with an 80/20 hold-out), results, figures, final model bundle |
 | [`report/`](report/Hospital_PSG_summary_fa.pdf) | **PDF summary of the whole project (Persian)**, rebuilt from the result tables by `report/build_report.py` |
 | [`docs/`](docs/) | [data sources: exactly which raw files are used and why](docs/data_sources.en.md), [sleep-medicine primer](docs/sleep_medicine_primer.en.md), [DOMINO export & file formats](docs/domino_export_and_formats.en.md), [privacy](docs/privacy_and_data_handling.en.md) |
 | [`src/sleeplab/`](src/sleeplab/__init__.py) | Python package used by everything (readers, features, evaluation, inference) |
