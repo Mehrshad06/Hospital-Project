@@ -1,0 +1,15 @@
+{
+  "scope": "Development cohort, scored sleep, fixed Huber calibration, no external evaluation",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "subject_overlap_checks": 15,
+  "input_hashes": {
+    "epoch_features.parquet": "fbd5008bfcf9bc16e477e6f11f2ff0d85172d5fc1f6b86e3621bddcf80588378",
+    "recordings.csv": "431fca2670fca82969db3fc64174efd20ecb60c01244974049c7939b4c1072e8",
+    "label_audit.csv": "885ac4cc4b63149986a7d3000fef894e34ca391b0dd4d2f27260bcafb2d5d9b0"
+  },
+  "seconds": 128.86587285995483
+}

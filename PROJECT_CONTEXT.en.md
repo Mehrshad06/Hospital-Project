@@ -97,7 +97,7 @@ Notebooks, code and figure labels are English.
 | Titration periods excluded from apnea training, kept for staging | CPAP suppresses events and changes the airflow signal |
 | LightGBM as the main model (apnea, event counts, staging) | best and fastest; a raw-signal CNN (AUROC 0.83) and a CNN+LightGBM ensemble (0.88) were tested and are worse than LightGBM alone (0.89) |
 | Indices (AHI, arousal, PLM) from Poisson count models summed over sleep epochs | counts events the AASM way; beats summing probabilities for AHI (ICC 0.80 vs 0.74) |
-| No AHI recalibration | nested isotonic/log-linear recalibration does not improve agreement, it only trades sensitivity for specificity (`Mehrshad/03`) |
+| Log-linear AHI recalibration fitted on training out-of-fold estimates | nested evaluation on reviewed nights improves ICC from 0.939 to 0.952; final training and inference apply this calibration (`Mehrshad/03`, `scripts/train_final_models.py`) |
 | PLM model uses **fully automatic** detector features (no technician respiratory events) | identical accuracy (ICC 0.951 vs 0.952) and works on a new EDF |
 | Leg-quality gating: when one leg channel is noisy (> 3 µV) or flat, detect on the other leg only | ICC on the 36 one-leg nights 0.58 → 0.74, overall 0.951 → 0.959; nights without any usable leg (9) are flagged |
 | Arousal predictions are **not** fed into the apnea model | strictly nested test: ΔAUROC 0.0000 (CI −0.0009 to +0.0008) |

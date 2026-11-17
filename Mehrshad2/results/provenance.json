@@ -1,0 +1,23 @@
+{
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "transition_strength": 0.2,
+  "bootstrap_resamples_per_seed": 500,
+  "changed_existing_files": [],
+  "seconds": 412.5467920303345,
+  "versions": {
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0",
+    "matplotlib": "3.10.1"
+  },
+  "input_sha256": {
+    "epoch_features.parquet": "fbd5008bfcf9bc16e477e6f11f2ff0d85172d5fc1f6b86e3621bddcf80588378",
+    "yasa_probs.parquet": "dad3ba10c976ac147c18420ae96e023b5a72cf831c19b82010cb284d30ec192b",
+    "label_audit.csv": "885ac4cc4b63149986a7d3000fef894e34ca391b0dd4d2f27260bcafb2d5d9b0"
+  }
+}

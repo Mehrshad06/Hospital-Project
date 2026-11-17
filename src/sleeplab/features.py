@@ -164,6 +164,17 @@ def spo2_hr_position_features(slow: np.ndarray, n_ep: int) -> dict:
     return f
 
 
+def position_masks(feat: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Supine/non-supine masks; all-zero or absent position indicators mean unknown.
+
+    Works with existing feature caches without changing the trained feature schema.
+    """
+    cols = ["pos_supine", "pos_lateral", "pos_prone_upright"]
+    p = feat.reindex(columns=cols).fillna(0).to_numpy()
+    valid = (p >= 0.5).sum(axis=1) == 1
+    return valid & (p[:, 0] >= 0.5), valid & (p[:, 1:] >= 0.5).any(axis=1)
+
+
 def exg_features(exg: np.ndarray, names: list[str], n_ep: int, fs: float) -> dict:
     f: dict[str, np.ndarray] = {}
     for ch in ["C4-M1", "F4-M1", "O2-M1"]:

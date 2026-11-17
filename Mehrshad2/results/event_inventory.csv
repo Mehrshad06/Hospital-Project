@@ -1,0 +1,48 @@
+type,events
+Arrhythmia,27440
+Desaturation,15947
+Obstructive Apnea,7281
+Arousal (EEG),26105
+Hypopnea,15530
+SpO2 Arousal (EEG),3820
+Respiratory Arousal (EEG),5359
+Arousal (Autonomic),3219
+I-Marker,8101
+SpO2 Arousal (Autonomic),580
+P-Marker,15688
+Respiratory Arousal (Autonomic),813
+Arousal (EMG),3569
+LM Resp,3971
+SpO2 Arousal (EMG),692
+Respiratory Arousal (EMG),1126
+LM Arousal (EEG),1664
+PLM Arousal (EEG),2179
+Tachycardia (narrow QRS complex),3332
+PLM Arousal (EMG),992
+LM Arousal (EMG),674
+Central Apnea,496
+LM Body Position,1861
+LM Arousal (Autonomic),439
+PLM Arousal (Autonomic),462
+Snore,3415
+Body event,52
+arousal_22,42
+Arousal,352
+RERA,901
+Body Position Desaturation,71
+cardiac_1,395
+arousal_21,60
+Mixed Apnea,140
+Asystole,646
+arousal_33,259
+arousal_34,93
+arousal_35,65
+arousal_11,43
+arousal_30,5
+arousal_17,1
+limb_5,1
+limb_4,3
+Respiratory Arousal,30
+Tachycardia (wide QRS complex),26
+LM Arousal,13
+Breath Sounds,4

@@ -1,0 +1,9 @@
+{
+  "nights": 138,
+  "people": 106,
+  "reviewed_nights": 126,
+  "reviewed_people": 104,
+  "signal_schema_errors": [],
+  "raw_inventory_scope": "File sizes/extensions only; raw binary content not decoded again.",
+  "signal_audit_scope": "All canonical signal samples scanned for finite values; not a clinical artifact review."
+}

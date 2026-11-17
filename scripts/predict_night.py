@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from sleeplab.inference import NightPredictor, save_result  # noqa: E402
+from sleeplab.inference import NightPredictor, save_result, json_safe  # noqa: E402
 
 
 def main() -> None:
@@ -31,7 +31,7 @@ def main() -> None:
     warnings.filterwarnings("ignore")
     res = NightPredictor.load(args.models).predict(args.edf)
     save_result(res, args.out)
-    print(json.dumps({k: v for k, v in res.summary.items() if k != "channels_found"}, indent=1))
+    print(json.dumps(json_safe({k: v for k, v in res.summary.items() if k != "channels_found"}), indent=1, allow_nan=False))
     print(f"-> {args.out.resolve()}")
 
 

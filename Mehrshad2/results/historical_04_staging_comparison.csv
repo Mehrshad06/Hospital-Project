@@ -1,0 +1,8 @@
+stager,accuracy,kappa,kappa 95% CI,median per-person kappa,macro F1,F1 W,F1 N1,F1 N2,F1 N3,F1 R
+DOMINO automatic (DOMINO nights),0.642,0.482,0.45-0.52,0.466,0.479,0.747,0.282,0.706,0.662,0.0
+YASA pre-trained (all nights),0.745,0.645,0.61-0.67,0.64,0.682,0.801,0.298,0.786,0.739,0.783
+YASA pre-trained (DOMINO nights),0.742,0.64,0.60-0.68,0.651,0.679,0.799,0.295,0.78,0.745,0.774
+"LightGBM, our features (all nights)",0.771,0.685,0.66-0.71,0.681,0.736,0.865,0.498,0.797,0.766,0.752
+"LightGBM, our features (DOMINO nights)",0.772,0.685,0.64-0.72,0.685,0.734,0.87,0.496,0.791,0.777,0.737
+Stacked: ours + YASA (all nights),0.809,0.737,0.71-0.76,0.74,0.779,0.888,0.529,0.83,0.823,0.827
+Stacked: ours + YASA (DOMINO nights),0.811,0.739,0.71-0.77,0.754,0.781,0.891,0.529,0.828,0.833,0.822

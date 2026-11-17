@@ -140,7 +140,7 @@ def predict_nights(data: EpochData, m: dict, rec_ids) -> pd.DataFrame:
         sl = d.auto_stage.isin(SLEEP).to_numpy()
         h = sl.sum() / 120
         rate = lambda c, m_: d.loc[m_, c].sum() / (m_.sum() / 120) if m_.sum() / 120 > 0.25 else np.nan  # noqa: E731
-        sup = (d.pos_supine >= 0.5).to_numpy()
+        sup, nonsup = features.position_masks(d)
         rem, nrem = sl & (d.auto_stage == "R").to_numpy(), sl & d.auto_stage.isin(["N1", "N2", "N3"]).to_numpy()
         s = data.spo2[rid]
         ssec = oximetry.sleep_seconds(np.where(sl, "N2", "W"), len(s))
@@ -150,7 +150,7 @@ def predict_nights(data: EpochData, m: dict, rec_ids) -> pd.DataFrame:
             "pct_n1": 100 * (d.auto_stage == "N1").sum() / max(sl.sum(), 1), "pct_n3": 100 * (d.auto_stage == "N3").sum() / max(sl.sum(), 1),
             "pct_r": 100 * (d.auto_stage == "R").sum() / max(sl.sum(), 1),
             "ahi_raw": rate("c_ah", sl), "ahi_rem_raw": rate("c_ah", rem), "ahi_nrem_raw": rate("c_ah", nrem),
-            "ahi_supine_raw": rate("c_ah", sl & sup), "ahi_nonsupine_raw": rate("c_ah", sl & ~sup), "supine_pct": 100 * sup[sl].mean() if sl.any() else np.nan,
+            "ahi_supine_raw": rate("c_ah", sl & sup), "ahi_nonsupine_raw": rate("c_ah", sl & nonsup), "supine_pct": 100 * sup[sl].sum() / (sup | nonsup)[sl].sum() if (sup | nonsup)[sl].any() else np.nan,
             "arousal_index": rate("c_ar", sl), "plmi": rate("c_plm", sl),
             "n_good_legs": d.n_good_legs.iloc[0] if "n_good_legs" in d else np.nan,
             "odi3": oximetry.odi(s, ssec, 3), "odi4": oximetry.odi(s, ssec, 4), "t90": oximetry.t90(s, ssec),

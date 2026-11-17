@@ -173,9 +173,9 @@ class NightPredictor:
         summary = {
             "recording_hours": round(sig["duration_s"] / 3600, 2), "montage": sig["montage"],
             "total_sleep_time_min": round(tst_h * 60, 1),
-            "sleep_efficiency_pct": round(100 * sleep.mean(), 1),
+            "sleep_efficiency_pct": float(100 * sleep.mean()),
             **{f"{s}_pct_of_sleep": round(100 * (ep.stage == s).sum() / max(sleep.sum(), 1), 1) for s in SLEEP_STAGES},
-            "estimated_AHI": round(ahi, 1), "estimated_severity": dataset.severity(ahi),
+            "estimated_AHI": ahi, "estimated_severity": dataset.severity(ahi),
             "estimated_AHI_before_calibration": round(ahi_raw, 1),
             **self._ahi_uncertainty(ahi),
             **self._sub_indices(ep, feat, sleep, calib),
@@ -206,9 +206,14 @@ class NightPredictor:
                 if summary.get(k) is not None:
                     summary[k] = False
         summary["diagnoses"] = self._diagnoses(summary, tst_h)
+        # Decisions use full precision; rounding is exclusively for display/export.
+        for key in ("estimated_AHI", "sleep_efficiency_pct", "T90_pct_of_sleep"):
+            if summary.get(key) is not None:
+                summary[key] = round(summary[key], 1)
         summary.update({
             "channels_found": sig["present"], "model_version": self.b["meta"].get("version"),
-            "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night.",
+            "note": "Research prototype - not a medical device. AHI assumes a diagnostic (non-CPAP) night. "
+                    "Decisions use unrounded values; displayed indices are rounded.",
         })
         return NightResult(ep, summary)
 
@@ -217,15 +222,20 @@ class NightPredictor:
         """Diagnosis panel: the clinical rule on the automatic indices, which was selected by cross-validation
         over learned classifiers for every disorder and evaluated on locked test people (Mehrshad/10).
         ``probability`` only where an honest one exists (AHI-based, from the conformal residuals)."""
-        if not tst_h or tst_h < 0.5:
+        if not np.isfinite(tst_h) or tst_h < 0.5:
             return {"note": "less than 30 min of automatic sleep - no diagnosis possible"}
+        def compare(key, threshold, less=False):
+            value = s.get(key)
+            if value is None or not np.isfinite(value):
+                return None
+            return bool(value < threshold if less else value >= threshold)
         p = s.get("severity_probabilities", {})
         out = {
-            "moderate_to_severe_OSA (AHI >= 15/h)": {"present": s["estimated_AHI"] >= 15,
+            "moderate_to_severe_OSA (AHI >= 15/h)": {"present": compare("estimated_AHI", 15),
                                                      "probability": round(p.get("moderate", 0) + p.get("severe", 0), 3) if p else None},
-            "severe_OSA (AHI >= 30/h)": {"present": s["estimated_AHI"] >= 30, "probability": p.get("severe") if p else None},
-            "sleep_related_hypoxemia (T90 >= 10 %)": {"present": (s.get("T90_pct_of_sleep") or 0) >= 10, "probability": None},
-            "low_sleep_efficiency (< 85 %)": {"present": s["sleep_efficiency_pct"] < 85, "probability": None},
+            "severe_OSA (AHI >= 30/h)": {"present": compare("estimated_AHI", 30), "probability": p.get("severe") if p else None},
+            "sleep_related_hypoxemia (T90 >= 10 %)": {"present": compare("T90_pct_of_sleep", 10), "probability": None},
+            "low_sleep_efficiency (< 85 %)": {"present": compare("sleep_efficiency_pct", 85, less=True), "probability": None},
             "positional_OSA (suggestion)": {"present": s.get("positional_OSA_suggested"), "probability": None},
             "REM_related_OSA (suggestion)": {"present": s.get("REM_related_OSA_suggested"), "probability": None},
         }
@@ -234,7 +244,8 @@ class NightPredictor:
             v["present"] = tobool(v["present"])
             v["probability"] = None if v["probability"] is None else float(v["probability"])
         if "estimated_PLM_index" in s:
-            usable = not s.get("leg_EMG_quality", "ok").startswith("no usable leg")
+            usable = (not s.get("leg_EMG_quality", "ok").startswith("no usable leg")
+                      and s["estimated_PLM_index"] is not None and np.isfinite(s["estimated_PLM_index"]))
             out["PLMD_range (PLM index > 15/h)"] = {"present": bool(s["PLM_index_above_15"]) if usable else None, "probability": None,
                                                     **({} if usable else {"note": "no usable leg EMG - review manually"})}
         return out
@@ -253,27 +264,31 @@ class NightPredictor:
 
     @staticmethod
     def _sub_indices(ep: pd.DataFrame, feat: pd.DataFrame, sleep: pd.Series, calib) -> dict:
-        supine = feat["pos_supine"].to_numpy() >= 0.5 if "pos_supine" in feat else np.zeros(len(ep), bool)
+        supine, nonsupine = features.position_masks(feat)
         conds = {"AHI_REM": sleep & (ep.stage == "R"), "AHI_NREM": sleep & ep.stage.isin(["N1", "N2", "N3"]),
-                 "AHI_supine": sleep & supine, "AHI_nonsupine": sleep & ~supine}
+                 "AHI_supine": sleep & supine, "AHI_nonsupine": sleep & nonsupine}
         out = {}
         for name, m in conds.items():
             h = m.sum() * EPOCH_S / 3600
-            out[name] = round(calib(ep.loc[m, "expected_events"].sum() / h), 1) if h > 0.25 else None
+            out[name] = calib(ep.loc[m, "expected_events"].sum() / h) if h > 0.25 else None
         pos = out["AHI_supine"] is not None and out["AHI_nonsupine"] is not None
         rem = out["AHI_REM"] is not None and out["AHI_NREM"] is not None
         out["positional_OSA_suggested"] = bool(pos and out["AHI_supine"] >= 2 * out["AHI_nonsupine"]) if pos else None
         out["REM_related_OSA_suggested"] = bool(rem and out["AHI_REM"] >= 2 * out["AHI_NREM"]) if rem else None
+        for name in conds:
+            if out[name] is not None:
+                out[name] = round(out[name], 1)
         return out
 
     @staticmethod
     def _oximetry(spo2: np.ndarray, ep: pd.DataFrame) -> dict:
         s = features.clean_spo2(spo2)
-        if not np.isfinite(s).any():
-            return {}
         sl = oximetry.sleep_seconds(ep.stage.to_numpy(), len(s))
+        if not (np.isfinite(s) & sl).any():
+            return {"ODI3": None, "ODI4": None, "T90_pct_of_sleep": None,
+                    "hypoxic_load_desaturation_area_pct_min_per_h": None}
         return {"ODI3": round(oximetry.odi(s, sl, 3), 1), "ODI4": round(oximetry.odi(s, sl, 4), 1),
-                "T90_pct_of_sleep": round(oximetry.t90(s, sl), 1),
+                "T90_pct_of_sleep": oximetry.t90(s, sl),
                 "hypoxic_load_desaturation_area_pct_min_per_h": round(oximetry.desaturation_area(s, sl), 1)}
 
 
@@ -322,9 +337,22 @@ def plot_report(res: NightResult, path: Path) -> Path:
     return Path(path)
 
 
+def json_safe(value):
+    """Use JSON null for unavailable numeric results, including nested intervals."""
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return [json_safe(v) for v in value]
+    if isinstance(value, (float, np.floating)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, np.generic):
+        return value.item()
+    return value
+
+
 def save_result(res: NightResult, out_dir: Path) -> None:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     res.epochs.to_csv(out_dir / "epochs.csv", index=False)
-    (out_dir / "summary.json").write_text(json.dumps(res.summary, indent=1), encoding="utf-8")
+    (out_dir / "summary.json").write_text(json.dumps(json_safe(res.summary), indent=1, allow_nan=False), encoding="utf-8")
     plot_report(res, out_dir / "report.png")

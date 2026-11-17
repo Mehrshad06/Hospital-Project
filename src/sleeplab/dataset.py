@@ -86,15 +86,20 @@ def _json_default(o):
 def recordings(root: Path = DATASET_ROOT, reviewed_only: bool = False) -> pd.DataFrame:
     """One row per night. If ``label_audit.csv`` exists (``scripts/audit_labels.py``), its review status is
     merged in: ``labels_reviewed`` is False for nights whose scoring is DOMINO's untouched automatic analysis.
-    ``reviewed_only=True`` keeps only nights scored by a technician - use it for every model and evaluation."""
+    ``reviewed_only=True`` requires the audit and keeps only explicitly reviewed nights.
+    Missing statuses are unreviewed; duplicate IDs and invalid statuses are rejected."""
     rec = pd.read_csv(Path(root) / "recordings.csv")
     audit = Path(root) / "label_audit.csv"
     if audit.exists():
         a = pd.read_csv(audit)[["rec_id", "labels_reviewed", "review_evidence"]]
-        rec = rec.merge(a, on="rec_id", how="left")
-        rec["labels_reviewed"] = rec["labels_reviewed"].fillna(True).astype(bool)
+        if not a["labels_reviewed"].dropna().isin([True, False]).all():
+            raise ValueError("label_audit.csv contains invalid review statuses")
+        rec = rec.merge(a, on="rec_id", how="left", validate="one_to_one")
+        rec["labels_reviewed"] = rec["labels_reviewed"].eq(True)
     else:
-        rec["labels_reviewed"] = True
+        if reviewed_only:
+            raise FileNotFoundError("Run scripts/audit_labels.py before requesting reviewed recordings")
+        rec["labels_reviewed"] = False
     if reviewed_only:
         rec = rec[rec["labels_reviewed"]].reset_index(drop=True)
     return rec

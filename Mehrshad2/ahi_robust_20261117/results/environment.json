@@ -1,0 +1,18 @@
+{
+  "note": "Environment captured after completed experiment; hashes identify delivered code.",
+  "python": "3.12.8",
+  "packages": {
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2",
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0",
+    "matplotlib": "3.10.1",
+    "pyarrow": "20.0.0"
+  },
+  "code_sha256": {
+    "build_report.py": "e2d66e985f0f48c55d25ef8375299fd18040e2c3b3f7b49bd0c4d7053135aa95",
+    "run.py": "b00785d737b830785d810475fbdea91dd2e00f87cb7c0669c52669cb1ae2a137",
+    "test_split.py": "87d465eb9b491410daef2bf2cf8782e34b5c545159a72406b2fc87d3667d9b7a"
+  }
+}

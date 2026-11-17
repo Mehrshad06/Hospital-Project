@@ -1,0 +1,8 @@
+target,model,selected,test nights,positives,AUROC,AUROC 95% CI,sensitivity,specificity,balanced accuracy,F1,Brier
+Moderate-to-severe OSA (AHI ≥ 15/h),clinical rule,True,19,14,0.943,0.81-1.00,0.929,0.6,0.764,0.897,0.091
+Severe OSA (AHI ≥ 30/h),clinical rule,True,19,10,1.0,1.00-1.00,1.0,1.0,1.0,1.0,0.005
+PLMD range (PLM index > 15/h),clinical rule,True,19,6,0.91,0.76-1.00,0.667,0.846,0.756,0.667,
+Sleep-related hypoxemia (T90 ≥ 10 % of sleep),clinical rule,True,19,7,1.0,1.00-1.00,1.0,1.0,1.0,1.0,
+Low sleep efficiency (< 85 %),clinical rule,True,19,11,0.977,0.88-1.00,1.0,0.875,0.938,0.957,
+Positional OSA (supine AHI ≥ 2 × non-supine),clinical rule,True,15,5,0.8,0.50-1.00,0.6,0.8,0.7,0.6,
+REM-related OSA (REM AHI ≥ 2 × NREM),clinical rule,True,8,2,1.0,1.00-1.00,1.0,0.833,0.917,0.8,

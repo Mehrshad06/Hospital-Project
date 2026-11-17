@@ -1,0 +1,145 @@
+{
+  "scope": "Development cohort; scored sleep; paired nested 5-fold subject CV",
+  "nights": 92,
+  "people": 85,
+  "epochs": 51980,
+  "metrics": {
+    "weight_0.0": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.9528282116028816,
+      "spearman_rho": 0.9551996053371977,
+      "icc_2_1": 0.9524303764825873,
+      "mae": 6.908769012448887,
+      "bias": -1.1929208080434581,
+      "loa_low": -22.00773092819491,
+      "loa_high": 19.621889312107996,
+      "severity_accuracy": 0.8695652173913043,
+      "severity_kappa_linear": 0.8594594594594595,
+      "osa_ge15_accuracy": 0.9130434782608695
+    },
+    "weight_0.5": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.9543558390608895,
+      "spearman_rho": 0.9549066915386455,
+      "icc_2_1": 0.9540545849627542,
+      "mae": 6.788491245465363,
+      "bias": -1.1199438432021758,
+      "loa_low": -21.60618314481955,
+      "loa_high": 19.3662954584152,
+      "severity_accuracy": 0.8695652173913043,
+      "severity_kappa_linear": 0.8594594594594595,
+      "osa_ge15_accuracy": 0.9130434782608695
+    },
+    "weight_1.0": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.9540592196866268,
+      "spearman_rho": 0.9559704311228621,
+      "icc_2_1": 0.9540117742340289,
+      "mae": 6.784785476737922,
+      "bias": -1.0515999329719312,
+      "loa_low": -21.668556851870367,
+      "loa_high": 19.565356985926503,
+      "severity_accuracy": 0.8586956521739131,
+      "severity_kappa_linear": 0.8494623655913979,
+      "osa_ge15_accuracy": 0.9021739130434783
+    },
+    "selected": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.9531622357342475,
+      "spearman_rho": 0.9544596125829602,
+      "icc_2_1": 0.9525764347898709,
+      "mae": 6.823856697335778,
+      "bias": -1.3562289146713697,
+      "loa_low": -22.094581088055044,
+      "loa_high": 19.382123258712305,
+      "severity_accuracy": 0.8586956521739131,
+      "severity_kappa_linear": 0.8494623655913979,
+      "osa_ge15_accuracy": 0.9021739130434783
+    }
+  },
+  "selection": [
+    {
+      "fold": 0,
+      "selected_power": 0.0,
+      "inner_raw_mae": {
+        "0.0": 6.938058512559712,
+        "0.5": 7.076306448744394,
+        "1.0": 7.137754961734142
+      }
+    },
+    {
+      "fold": 1,
+      "selected_power": 1.0,
+      "inner_raw_mae": {
+        "0.0": 7.937549763248355,
+        "0.5": 7.91165564030814,
+        "1.0": 7.831885819289418
+      }
+    },
+    {
+      "fold": 2,
+      "selected_power": 0.5,
+      "inner_raw_mae": {
+        "0.0": 7.668714344496057,
+        "0.5": 7.649012315539968,
+        "1.0": 7.772418073127904
+      }
+    },
+    {
+      "fold": 3,
+      "selected_power": 1.0,
+      "inner_raw_mae": {
+        "0.0": 8.412645897995336,
+        "0.5": 8.391542106126236,
+        "1.0": 8.24511637776268
+      }
+    },
+    {
+      "fold": 4,
+      "selected_power": 0.0,
+      "inner_raw_mae": {
+        "0.0": 6.923655825127858,
+        "0.5": 6.98597496672808,
+        "1.0": 7.036306721937495
+      }
+    }
+  ],
+  "selected_minus_baseline_MAE_95CI": [
+    -0.08491231511310904,
+    -0.20612263504321726,
+    0.03076431648122864
+  ],
+  "seconds": 224.94402861595154,
+  "provenance": {
+    "sha256": {
+      "epoch_features": "fbd5008bfcf9bc16e477e6f11f2ff0d85172d5fc1f6b86e3621bddcf80588378",
+      "recordings": "431fca2670fca82969db3fc64174efd20ecb60c01244974049c7939b4c1072e8",
+      "label_audit": "885ac4cc4b63149986a7d3000fef894e34ca391b0dd4d2f27260bcafb2d5d9b0",
+      "benchmark": "2b8789e9135324c65b5b292387881eb16b079ca40310b78a41deca512fd70802",
+      "models": "d2d87347f8c9ab2d916a0ada40dea2e24d8c80c655db79a0728cbfe654bfb9ff",
+      "evaluate": "06e666e8a7708e565942346dd4c34ab93aa9225d6ec91bafd5a481a27c2d18ee",
+      "dataset": "a91e1d4c333192ccc72a7e68b49b909b7a5c0d45deba2950be6d4bfef41c3feb"
+    },
+    "versions": {
+      "numpy": "2.1.3",
+      "pandas": "2.2.3",
+      "lightgbm": "4.6.0",
+      "scikit-learn": "1.6.1"
+    },
+    "outer_seed": 0,
+    "inner_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "bootstrap_seed": 17
+  },
+  "decision": "Keep existing production weights: nested-selected MAE CI includes zero; severity accuracy declines.",
+  "baseline_commit": "3d48cdf"
+}

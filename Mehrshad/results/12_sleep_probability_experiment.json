@@ -1,0 +1,86 @@
+{
+  "scope": "Compare hard vs probabilistic sleep aggregation with aligned subject folds.\n\nDevelopment-cohort experiment, not a new independent test. Only scored epochs\nof diagnostic nights are evaluated, as in notebook 05. The two fixed rules share\nevent predictions and a calibration fitted on training-only scored-sleep OOF AHI.\nNo existing OOF staging cache or fitted final model is reused.\nOnly aggregate results are written.\n",
+  "nights": 92,
+  "people": 85,
+  "paired_nights": 92,
+  "undefined": {
+    "hard": 0,
+    "soft": 0
+  },
+  "metrics": {
+    "hard": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.955156333458752,
+      "spearman_rho": 0.9619674557353293,
+      "icc_2_1": 0.9547345684266823,
+      "mae": 6.768029619300835,
+      "bias": -1.1181763495882682,
+      "loa_low": -21.405989406540144,
+      "loa_high": 19.16963670736361,
+      "severity_accuracy": 0.8586956521739131,
+      "severity_kappa_linear": 0.8461538461538461,
+      "osa_ge15_accuracy": 0.9021739130434783,
+      "tst_MAE_minutes": 10.891304347826088,
+      "sensitivity_ge5": 1.0,
+      "specificity_ge5": 0.75,
+      "sensitivity_ge15": 0.9710144927536232,
+      "specificity_ge15": 0.6956521739130435,
+      "sensitivity_ge30": 0.9375,
+      "specificity_ge30": 1.0
+    },
+    "soft": {
+      "n": 92,
+      "n_skipped": 0,
+      "pearson_r": 0.9551533036163541,
+      "spearman_rho": 0.9621524539238888,
+      "icc_2_1": 0.9544303065366988,
+      "mae": 6.745308093897832,
+      "bias": -1.2383677953046905,
+      "loa_low": -21.507884631293653,
+      "loa_high": 19.031149040684273,
+      "severity_accuracy": 0.8804347826086957,
+      "severity_kappa_linear": 0.8687901117185644,
+      "osa_ge15_accuracy": 0.9130434782608695,
+      "tst_MAE_minutes": 11.325242055641985,
+      "sensitivity_ge5": 1.0,
+      "specificity_ge5": 0.75,
+      "sensitivity_ge15": 0.9710144927536232,
+      "specificity_ge15": 0.7391304347826086,
+      "sensitivity_ge30": 0.9583333333333334,
+      "specificity_ge30": 1.0
+    }
+  },
+  "soft_minus_hard_MAE_95CI": [
+    -0.02272152540300265,
+    -0.11914417414146712,
+    0.078733105840919
+  ],
+  "seconds": 262.330073595047,
+  "sha256": {
+    "features": "fbd5008bfcf9bc16e477e6f11f2ff0d85172d5fc1f6b86e3621bddcf80588378",
+    "yasa": "dad3ba10c976ac147c18420ae96e023b5a72cf831c19b82010cb284d30ec192b",
+    "recordings": "431fca2670fca82969db3fc64174efd20ecb60c01244974049c7939b4c1072e8",
+    "audit": "885ac4cc4b63149986a7d3000fef894e34ca391b0dd4d2f27260bcafb2d5d9b0",
+    "script": "a653d6b1b30189ccb0e0f6acf6ec7656cbea5404d5b035901f5204474d368318",
+    "models": "d2d87347f8c9ab2d916a0ada40dea2e24d8c80c655db79a0728cbfe654bfb9ff",
+    "evaluate": "06e666e8a7708e565942346dd4c34ab93aa9225d6ec91bafd5a481a27c2d18ee",
+    "inference": "c984a6ae8b688af6385467905f56ea962d99f94348b6d817ec2b09122cf9087e"
+  },
+  "versions": {
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "lightgbm": "4.6.0",
+    "scikit-learn": "1.6.1"
+  },
+  "outer_seed": 0,
+  "inner_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "bootstrap_seed": 17,
+  "decision": "Experimental only: MAE CI includes zero; severity gain not replicated; sleep-duration MAE worsens."
+}

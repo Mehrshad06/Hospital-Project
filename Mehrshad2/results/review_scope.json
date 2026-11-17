@@ -1,0 +1,700 @@
+{
+  "scope": "Machine-read text and notebook source inventory; not a claim of clinical review or reading PDF library",
+  "files": [
+    {
+      "file": "book\\catalog.csv",
+      "type": ".csv",
+      "characters_read": 27022
+    },
+    {
+      "file": "book\\README.en.md",
+      "type": ".md",
+      "characters_read": 26456
+    },
+    {
+      "file": "book\\README.md",
+      "type": ".md",
+      "characters_read": 26090
+    },
+    {
+      "file": "book\\README_intro.fa.md",
+      "type": ".md",
+      "characters_read": 4193
+    },
+    {
+      "file": "book\\README_intro.md",
+      "type": ".md",
+      "characters_read": 4362
+    },
+    {
+      "file": "data\\01_inventory_and_quality.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 11715
+    },
+    {
+      "file": "data\\02_cohort_statistics.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 14420
+    },
+    {
+      "file": "data\\03_events_and_labels.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 14421
+    },
+    {
+      "file": "data\\04_signals_and_normalization.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 17147
+    },
+    {
+      "file": "data\\05_study_design_and_sample_size.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 9050
+    },
+    {
+      "file": "data\\06_label_audit.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 10143
+    },
+    {
+      "file": "data\\README.en.md",
+      "type": ".md",
+      "characters_read": 13240
+    },
+    {
+      "file": "data\\README.md",
+      "type": ".md",
+      "characters_read": 13265
+    },
+    {
+      "file": "data\\tables\\01_channel_availability.csv",
+      "type": ".csv",
+      "characters_read": 515
+    },
+    {
+      "file": "data\\tables\\01_decoder_validation_signals.csv",
+      "type": ".csv",
+      "characters_read": 634
+    },
+    {
+      "file": "data\\tables\\01_inventory.csv",
+      "type": ".csv",
+      "characters_read": 200
+    },
+    {
+      "file": "data\\tables\\01_report_vs_recomputed.csv",
+      "type": ".csv",
+      "characters_read": 331
+    },
+    {
+      "file": "data\\tables\\01_signal_quality.csv",
+      "type": ".csv",
+      "characters_read": 797
+    },
+    {
+      "file": "data\\tables\\02_architecture_by_severity.csv",
+      "type": ".csv",
+      "characters_read": 599
+    },
+    {
+      "file": "data\\tables\\02_cpap_effect.csv",
+      "type": ".csv",
+      "characters_read": 109
+    },
+    {
+      "file": "data\\tables\\02_odi_as_ahi_surrogate.csv",
+      "type": ".csv",
+      "characters_read": 205
+    },
+    {
+      "file": "data\\tables\\02_ordinal_severity.csv",
+      "type": ".csv",
+      "characters_read": 127
+    },
+    {
+      "file": "data\\tables\\02_phenotypes.csv",
+      "type": ".csv",
+      "characters_read": 259
+    },
+    {
+      "file": "data\\tables\\02_physician_diagnoses.csv",
+      "type": ".csv",
+      "characters_read": 324
+    },
+    {
+      "file": "data\\tables\\02_regression_log_ahi.csv",
+      "type": ".csv",
+      "characters_read": 203
+    },
+    {
+      "file": "data\\tables\\02_severity_counts.csv",
+      "type": ".csv",
+      "characters_read": 82
+    },
+    {
+      "file": "data\\tables\\02_spearman.csv",
+      "type": ".csv",
+      "characters_read": 783
+    },
+    {
+      "file": "data\\tables\\02_table1.csv",
+      "type": ".csv",
+      "characters_read": 2136
+    },
+    {
+      "file": "data\\tables\\03_domino_auto_vs_manual.csv",
+      "type": ".csv",
+      "characters_read": 208
+    },
+    {
+      "file": "data\\tables\\03_event_consequences.csv",
+      "type": ".csv",
+      "characters_read": 273
+    },
+    {
+      "file": "data\\tables\\03_event_rate_by_stage_position.csv",
+      "type": ".csv",
+      "characters_read": 239
+    },
+    {
+      "file": "data\\tables\\03_label_dependence.csv",
+      "type": ".csv",
+      "characters_read": 279
+    },
+    {
+      "file": "data\\tables\\03_label_threshold.csv",
+      "type": ".csv",
+      "characters_read": 97
+    },
+    {
+      "file": "data\\tables\\03_respiratory_event_types.csv",
+      "type": ".csv",
+      "characters_read": 292
+    },
+    {
+      "file": "data\\tables\\03_stage_distribution.csv",
+      "type": ".csv",
+      "characters_read": 86
+    },
+    {
+      "file": "data\\tables\\04_between_night_variance_icc.csv",
+      "type": ".csv",
+      "characters_read": 2943
+    },
+    {
+      "file": "data\\tables\\04_cross_source.csv",
+      "type": ".csv",
+      "characters_read": 222
+    },
+    {
+      "file": "data\\tables\\04_cross_source_ks.csv",
+      "type": ".csv",
+      "characters_read": 2938
+    },
+    {
+      "file": "data\\tables\\04_eeg_apnea_vs_normal.csv",
+      "type": ".csv",
+      "characters_read": 580
+    },
+    {
+      "file": "data\\tables\\04_normalisation_experiment.csv",
+      "type": ".csv",
+      "characters_read": 422
+    },
+    {
+      "file": "data\\tables\\04_univariate_auc.csv",
+      "type": ".csv",
+      "characters_read": 4585
+    },
+    {
+      "file": "data\\tables\\05_auc_precision_vs_test_size.csv",
+      "type": ".csv",
+      "characters_read": 168
+    },
+    {
+      "file": "data\\tables\\05_learning_curve.csv",
+      "type": ".csv",
+      "characters_read": 307
+    },
+    {
+      "file": "data\\tables\\05_riley_sample_size.csv",
+      "type": ".csv",
+      "characters_read": 452
+    },
+    {
+      "file": "data\\tables\\06_impact_on_models.csv",
+      "type": ".csv",
+      "characters_read": 329
+    },
+    {
+      "file": "data\\tables\\06_review_evidence.csv",
+      "type": ".csv",
+      "characters_read": 223
+    },
+    {
+      "file": "data\\tables\\06_unreviewed_nights.csv",
+      "type": ".csv",
+      "characters_read": 875
+    },
+    {
+      "file": "docs\\data_sources.en.md",
+      "type": ".md",
+      "characters_read": 3381
+    },
+    {
+      "file": "docs\\data_sources.md",
+      "type": ".md",
+      "characters_read": 3301
+    },
+    {
+      "file": "docs\\decision_precision.en.md",
+      "type": ".md",
+      "characters_read": 3273
+    },
+    {
+      "file": "docs\\decision_precision.md",
+      "type": ".md",
+      "characters_read": 3088
+    },
+    {
+      "file": "docs\\domino_export_and_formats.en.md",
+      "type": ".md",
+      "characters_read": 6391
+    },
+    {
+      "file": "docs\\domino_export_and_formats.md",
+      "type": ".md",
+      "characters_read": 6321
+    },
+    {
+      "file": "docs\\privacy_and_data_handling.en.md",
+      "type": ".md",
+      "characters_read": 2923
+    },
+    {
+      "file": "docs\\privacy_and_data_handling.md",
+      "type": ".md",
+      "characters_read": 2793
+    },
+    {
+      "file": "docs\\reliability.en.md",
+      "type": ".md",
+      "characters_read": 3158
+    },
+    {
+      "file": "docs\\reliability.md",
+      "type": ".md",
+      "characters_read": 3002
+    },
+    {
+      "file": "docs\\sleep_medicine_primer.en.md",
+      "type": ".md",
+      "characters_read": 6173
+    },
+    {
+      "file": "docs\\sleep_medicine_primer.md",
+      "type": ".md",
+      "characters_read": 5923
+    },
+    {
+      "file": "Mehrshad\\01_apnea_detection_models.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 16336
+    },
+    {
+      "file": "Mehrshad\\02_deep_learning_raw_signals.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 11289
+    },
+    {
+      "file": "Mehrshad\\03_ahi_and_severity.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 14782
+    },
+    {
+      "file": "Mehrshad\\04_sleep_staging_eeg.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 8928
+    },
+    {
+      "file": "Mehrshad\\05_final_model_and_inference.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 19162
+    },
+    {
+      "file": "Mehrshad\\06_arousal_detection_eeg.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 12437
+    },
+    {
+      "file": "Mehrshad\\07_periodic_limb_movements.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 13353
+    },
+    {
+      "file": "Mehrshad\\08_sequence_models_and_stability.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 12572
+    },
+    {
+      "file": "Mehrshad\\09_uncertainty_and_clinical_metrics.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 21831
+    },
+    {
+      "file": "Mehrshad\\10_disorder_diagnosis_80_20.ipynb",
+      "type": ".ipynb source cells",
+      "characters_read": 41418
+    },
+    {
+      "file": "Mehrshad\\README.en.md",
+      "type": ".md",
+      "characters_read": 20903
+    },
+    {
+      "file": "Mehrshad\\README.md",
+      "type": ".md",
+      "characters_read": 20863
+    },
+    {
+      "file": "Mehrshad\\results\\01_event_type_metrics.csv",
+      "type": ".csv",
+      "characters_read": 124
+    },
+    {
+      "file": "Mehrshad\\results\\01_model_comparison.csv",
+      "type": ".csv",
+      "characters_read": 698
+    },
+    {
+      "file": "Mehrshad\\results\\01_per_person_auc_by_severity.csv",
+      "type": ".csv",
+      "characters_read": 141
+    },
+    {
+      "file": "Mehrshad\\results\\01_rule_baselines.csv",
+      "type": ".csv",
+      "characters_read": 241
+    },
+    {
+      "file": "Mehrshad\\results\\01_shap_importance.csv",
+      "type": ".csv",
+      "characters_read": 759
+    },
+    {
+      "file": "Mehrshad\\results\\01_signal_ablation.csv",
+      "type": ".csv",
+      "characters_read": 553
+    },
+    {
+      "file": "Mehrshad\\results\\01_tuned_params_per_fold.csv",
+      "type": ".csv",
+      "characters_read": 433
+    },
+    {
+      "file": "Mehrshad\\results\\01_tuning.csv",
+      "type": ".csv",
+      "characters_read": 320
+    },
+    {
+      "file": "Mehrshad\\results\\02_cnn_vs_lightgbm.csv",
+      "type": ".csv",
+      "characters_read": 449
+    },
+    {
+      "file": "Mehrshad\\results\\03_ahi_agreement.csv",
+      "type": ".csv",
+      "characters_read": 848
+    },
+    {
+      "file": "Mehrshad\\results\\03_cutoff_accuracy.csv",
+      "type": ".csv",
+      "characters_read": 1189
+    },
+    {
+      "file": "Mehrshad\\results\\03_recalibration_params.csv",
+      "type": ".csv",
+      "characters_read": 83
+    },
+    {
+      "file": "Mehrshad\\results\\04_staging_comparison.csv",
+      "type": ".csv",
+      "characters_read": 782
+    },
+    {
+      "file": "Mehrshad\\results\\04_tst_agreement.csv",
+      "type": ".csv",
+      "characters_read": 96
+    },
+    {
+      "file": "Mehrshad\\results\\05_fully_automatic_ahi.csv",
+      "type": ".csv",
+      "characters_read": 326
+    },
+    {
+      "file": "Mehrshad\\results\\05_fully_automatic_arousal_plm.csv",
+      "type": ".csv",
+      "characters_read": 637
+    },
+    {
+      "file": "Mehrshad\\results\\05_inference_feature_equivalence.csv",
+      "type": ".csv",
+      "characters_read": 172
+    },
+    {
+      "file": "Mehrshad\\results\\05_inference_feature_equivalence_worst.csv",
+      "type": ".csv",
+      "characters_read": 453
+    },
+    {
+      "file": "Mehrshad\\results\\06_apnea_with_arousal.csv",
+      "type": ".csv",
+      "characters_read": 237
+    },
+    {
+      "file": "Mehrshad\\results\\06_arousal_detection.csv",
+      "type": ".csv",
+      "characters_read": 422
+    },
+    {
+      "file": "Mehrshad\\results\\06_arousal_index.csv",
+      "type": ".csv",
+      "characters_read": 170
+    },
+    {
+      "file": "Mehrshad\\results\\07_plm_index_agreement.csv",
+      "type": ".csv",
+      "characters_read": 2110
+    },
+    {
+      "file": "Mehrshad\\results\\08_repeated_cv_stability.csv",
+      "type": ".csv",
+      "characters_read": 344
+    },
+    {
+      "file": "Mehrshad\\results\\08_sequence_vs_lightgbm_apnea.csv",
+      "type": ".csv",
+      "characters_read": 938
+    },
+    {
+      "file": "Mehrshad\\results\\08_sequence_vs_lightgbm_staging.csv",
+      "type": ".csv",
+      "characters_read": 403
+    },
+    {
+      "file": "Mehrshad\\results\\09_ahi_uncertainty.csv",
+      "type": ".csv",
+      "characters_read": 342
+    },
+    {
+      "file": "Mehrshad\\results\\09_context_literature.csv",
+      "type": ".csv",
+      "characters_read": 769
+    },
+    {
+      "file": "Mehrshad\\results\\09_oximetry_biomarkers.csv",
+      "type": ".csv",
+      "characters_read": 419
+    },
+    {
+      "file": "Mehrshad\\results\\09_subindices_phenotypes.csv",
+      "type": ".csv",
+      "characters_read": 1403
+    },
+    {
+      "file": "Mehrshad\\results\\10_cv_selection.csv",
+      "type": ".csv",
+      "characters_read": 758
+    },
+    {
+      "file": "Mehrshad\\results\\10_repeated_splits.csv",
+      "type": ".csv",
+      "characters_read": 6398
+    },
+    {
+      "file": "Mehrshad\\results\\10_repeated_splits_severity.csv",
+      "type": ".csv",
+      "characters_read": 185
+    },
+    {
+      "file": "Mehrshad\\results\\10_test_results.csv",
+      "type": ".csv",
+      "characters_read": 4376
+    },
+    {
+      "file": "Mehrshad\\results\\10_test_severity.csv",
+      "type": ".csv",
+      "characters_read": 328
+    },
+    {
+      "file": "PROJECT_CONTEXT.en.md",
+      "type": ".md",
+      "characters_read": 12486
+    },
+    {
+      "file": "PROJECT_CONTEXT.md",
+      "type": ".md",
+      "characters_read": 12373
+    },
+    {
+      "file": "README.en.md",
+      "type": ".md",
+      "characters_read": 7661
+    },
+    {
+      "file": "README.md",
+      "type": ".md",
+      "characters_read": 7626
+    },
+    {
+      "file": "report\\build_report.py",
+      "type": ".py",
+      "characters_read": 27972
+    },
+    {
+      "file": "report\\summary_fa.html",
+      "type": ".html",
+      "characters_read": 25344
+    },
+    {
+      "file": "requirements.txt",
+      "type": ".txt",
+      "characters_read": 556
+    },
+    {
+      "file": "scripts\\audit_labels.py",
+      "type": ".py",
+      "characters_read": 2284
+    },
+    {
+      "file": "scripts\\benchmark_sleep_probability.py",
+      "type": ".py",
+      "characters_read": 6632
+    },
+    {
+      "file": "scripts\\benchmark_weighting.py",
+      "type": ".py",
+      "characters_read": 4889
+    },
+    {
+      "file": "scripts\\build_dataset.py",
+      "type": ".py",
+      "characters_read": 23613
+    },
+    {
+      "file": "scripts\\build_features.py",
+      "type": ".py",
+      "characters_read": 1240
+    },
+    {
+      "file": "scripts\\fetch_papers.py",
+      "type": ".py",
+      "characters_read": 8725
+    },
+    {
+      "file": "scripts\\predict_night.py",
+      "type": ".py",
+      "characters_read": 1523
+    },
+    {
+      "file": "scripts\\train_final_models.py",
+      "type": ".py",
+      "characters_read": 6965
+    },
+    {
+      "file": "src\\sleeplab\\__init__.py",
+      "type": ".py",
+      "characters_read": 677
+    },
+    {
+      "file": "src\\sleeplab\\anonymize.py",
+      "type": ".py",
+      "characters_read": 3404
+    },
+    {
+      "file": "src\\sleeplab\\channels.py",
+      "type": ".py",
+      "characters_read": 5476
+    },
+    {
+      "file": "src\\sleeplab\\config.py",
+      "type": ".py",
+      "characters_read": 3222
+    },
+    {
+      "file": "src\\sleeplab\\dataset.py",
+      "type": ".py",
+      "characters_read": 15490
+    },
+    {
+      "file": "src\\sleeplab\\diagnosis.py",
+      "type": ".py",
+      "characters_read": 14920
+    },
+    {
+      "file": "src\\sleeplab\\domino.py",
+      "type": ".py",
+      "characters_read": 21051
+    },
+    {
+      "file": "src\\sleeplab\\evaluate.py",
+      "type": ".py",
+      "characters_read": 7873
+    },
+    {
+      "file": "src\\sleeplab\\export.py",
+      "type": ".py",
+      "characters_read": 5460
+    },
+    {
+      "file": "src\\sleeplab\\features.py",
+      "type": ".py",
+      "characters_read": 20676
+    },
+    {
+      "file": "src\\sleeplab\\inference.py",
+      "type": ".py",
+      "characters_read": 19887
+    },
+    {
+      "file": "src\\sleeplab\\limb.py",
+      "type": ".py",
+      "characters_read": 11882
+    },
+    {
+      "file": "src\\sleeplab\\models.py",
+      "type": ".py",
+      "characters_read": 9355
+    },
+    {
+      "file": "src\\sleeplab\\oximetry.py",
+      "type": ".py",
+      "characters_read": 5860
+    },
+    {
+      "file": "src\\sleeplab\\plotting.py",
+      "type": ".py",
+      "characters_read": 2859
+    },
+    {
+      "file": "src\\sleeplab\\sequence.py",
+      "type": ".py",
+      "characters_read": 7801
+    },
+    {
+      "file": "tests\\test_decision_precision.py",
+      "type": ".py",
+      "characters_read": 3370
+    },
+    {
+      "file": "tests\\test_reliability.py",
+      "type": ".py",
+      "characters_read": 3694
+    },
+    {
+      "file": "tests\\test_sleep_aggregation.py",
+      "type": ".py",
+      "characters_read": 1223
+    }
+  ]
+}
