@@ -51,3 +51,5 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+/Mehrshad2/experiments/*/results/progress.csv
+.ruff_cache/

@@ -1,0 +1,13 @@
+{
+  "nights": 92,
+  "people": 85,
+  "test_epochs": "All cached epochs of eligible diagnostic nights; no technician stage filtering",
+  "hashes": {
+    "epoch_features.parquet": "fbd5008bfcf9bc16e477e6f11f2ff0d85172d5fc1f6b86e3621bddcf80588378",
+    "yasa_probs.parquet": "dad3ba10c976ac147c18420ae96e023b5a72cf831c19b82010cb284d30ec192b",
+    "recordings.csv": "431fca2670fca82969db3fc64174efd20ecb60c01244974049c7939b4c1072e8",
+    "label_audit.csv": "885ac4cc4b63149986a7d3000fef894e34ca391b0dd4d2f27260bcafb2d5d9b0",
+    "run.py": "d2009409316b134811c57c26a1fb502a223ddcd839763558707a90692c8818c1"
+  },
+  "seconds": 2482.33421087265
+}
